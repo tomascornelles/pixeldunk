@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import Phaser from 'phaser';
-import { GameScene, sceneInitData as gameSceneInitData } from '@/game/GameScene';
+import { GameScene } from '@/game/GameScene';
 import { useMatchStore } from '@/state/useMatchStore';
 import { HUD } from '@/ui/HUD';
 import {
@@ -184,6 +184,7 @@ export function MatchScreen(): JSX.Element {
   } | null>(null);
   const accumulatorRef = useRef(0);
   const lastTimeRef = useRef(0);
+  let gameSceneInitData;
   const engineRef = useRef<{
     createMatch: MotorCreateMatch | null;
     step: MotorStep | null;
