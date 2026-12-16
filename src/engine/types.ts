@@ -249,7 +249,8 @@ export type Command =
   | { type: 'SELECT_PLAYER'; playerId: string }
   | { type: 'PAUSE' }
   | { type: 'RESUME' }
-  | { type: 'SET_STRATEGY'; phase: 'offense' | 'defense'; strategy: string };
+  | { type: 'SET_STRATEGY'; phase: 'offense' | 'defense'; strategy: string }
+  | { type: 'RESET_MATCH' };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Intenciones de la IA (mismo vocabulario que Command, emitido por la IA)

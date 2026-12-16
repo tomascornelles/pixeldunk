@@ -10,6 +10,7 @@ interface HUDProps {
   onChangePlayer: () => void;
   onPass: (targetId: string) => void;
   onShoot: (playerId: string) => void;
+  onRefresh: () => void;
 }
 
 export function HUD({ onPause, onChangePlayer, onPass, onShoot }: HUDProps): JSX.Element {
@@ -111,6 +112,13 @@ export function HUD({ onPause, onChangePlayer, onPass, onShoot }: HUDProps): JSX
             disabled={isPaused}
           >
             CAMBIAR
+          </button>
+          <button
+            className="touch-btn refresh"
+            onClick={onRefresh}
+            aria-label="Actualizar / reiniciar partido"
+          >
+            ACTUALizar
           </button>
           <button
             className="touch-btn pause"

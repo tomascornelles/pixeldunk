@@ -434,6 +434,24 @@ export function MatchScreen(): JSX.Element {
     commandsRef.current.push({ type: 'SELECT_PLAYER', playerId: '' });
   }, []);
 
+  /* ━ Reiniciar partido (F5 o botón Actualizar) ━ */
+  const resetMatch = useCallback(async () => {
+    if (window.confirm('¿Reiniciar el partido actual? Se perderá el estado actual y cargará uno nuevo.')) {
+      // Cancelar el loop de animación actual
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      // Cargar motor e IA
+      const engine = await loadEngine();
+      engineRef.current = engine;
+
+      // Reiniciar partida
+      startMatch(engine);
+    }
+  }, []);
+
   /* ━ Limpiar al desmontar ━ */
   useEffect(() => {
     return () => {
@@ -456,7 +474,25 @@ export function MatchScreen(): JSX.Element {
         onChangePlayer={handleChangePlayer}
         onPass={handlePass}
         onShoot={handleShoot}
+        onRefresh={handleRefresh}
       />
+      {/* Botón de actualización forzada (F5 también reinicia) */}
+      <button
+        onClick={resetMatch}
+        className="refresh-button"
+        aria-label="Actualizar / reiniciar partido (F5)"
+      >
+        Actualizar
+      </button>
     </div>
   );
 }
+/* Forzar actualización / reinicio del partido (tecla F5) */
+if (justPressed.has('f5')) {
+  resetMatch();
+}
+
+/* Botón de actualización en el HUD */
+const handleRefresh = useCallback(() => {
+  resetMatch();
+}, []);
