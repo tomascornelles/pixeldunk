@@ -493,6 +493,11 @@ if (justPressed.has('f5')) {
 }
 
 /* Botón de actualización en el HUD */
+
+/* Forzar actualizacion / reinicio del partido (tecla F5) */
+if (justPressed.has('f5')) {
+  resetMatch();
+}
 const handleRefresh = useCallback(() => {
   resetMatch();
 }, []);
