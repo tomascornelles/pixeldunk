@@ -1,0 +1,57 @@
+# Dependencias
+node_modules/
+.pnp
+.pnpfile
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Caché de TypeScript
+*.tsbuildinfo
+*.tsbuildinfo.meta
+
+# ESLint
+.eslintcache
+
+# Netlify .netlify folder
+/.netlify
+
+# Vite dist
+dist/
+/dist/
+
+# Preview para deploy
+/.vercel
+
+# PVS
+.pvs
+
+# local.properties
+/local.properties
+
+# .env
+.env*
+
+# Production builds
+.next/
+/.next/
+
+# Nuxt
+/.nuxt
+
+# Gatsby
+/.cache
+
+# Vercel
+/vercel
+
+# Next.js
+/.next
+
+# Nuxt
+/.nuxt
+
+# Gatsby
+/.cache
