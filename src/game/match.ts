@@ -118,8 +118,13 @@ export function stepMatch(state: MatchState, dt: number, rng: () => number): voi
   }
 
   const hadFlight = state.ball.flight !== null;
+  const scoreBeforeFlight = { ...state.score };
   updateBall(state, dt);
-  if (hadFlight && !state.ball.flight) completePendingAiResponse(state, rng);
+  if (hadFlight && !state.ball.flight) {
+    completePendingAiResponse(state, rng);
+    if (state.score.home > scoreBeforeFlight.home) moveTeamToDefensiveHalf(state, "home");
+    else if (state.score.away > scoreBeforeFlight.away) moveTeamToDefensiveHalf(state, "away");
+  }
 }
 
 function endPeriod(state: MatchState): void {

@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.20.2] - 2026-12-18
+
+### Corregido
+- La respuesta inmediata de la IA ya no desplaza la formación defensiva tras una canasta; ambos equipos terminan centrados en el arco de triple opuesto.
+
 ## [0.20.1] - 2026-12-18
 
 ### Corregido
