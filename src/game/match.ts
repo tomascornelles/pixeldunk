@@ -176,26 +176,10 @@ function land(state: MatchState, flight: BallFlight): void {
 
 /** Tras anotar, el equipo pasa a defender en la mitad de su propio aro. */
 function moveTeamToDefensiveHalf(state: MatchState, team: TeamId): void {
-  const defensiveRows = team === "home"
-    ? Array.from({ length: GRID.rows / 2 }, (_, row) => row)
-    : Array.from({ length: GRID.rows / 2 }, (_, index) => GRID.rows - 1 - index);
-  const available = Array.from({ length: GRID.rows }, (_, row) =>
-    Array.from({ length: GRID.columns }, (_, col) => ({ col, row })),
-  ).flat().filter((cell) =>
-    defensiveRows.includes(cell.row)
-    && state.players.every((player) => player.team === team
-      || cellDistance(cellAt(player.pos), cell) > 0),
-  );
-  const remaining = [...playersOf(state, team)];
-  while (remaining.length > 0) {
-    const player = remaining.shift()!;
-    const destination = available
-      .filter((cell) => state.players.every((other) => other.id === player.id
-        || cellDistance(cellAt(other.pos), cell) > 0))
-      .sort((a, b) => cellDistance(cellAt(player.pos), a) - cellDistance(cellAt(player.pos), b))[0];
-    if (!destination) continue;
-    player.pos = cellCenter(destination);
-    if (state.ball.holder === player.id) state.ball.pos = { ...player.pos };
+  // Home attacks the top hoop, so its defensive zone is the bottom and vice versa.
+  const row = team === "home" ? GRID.rows - 3 : 2;
+  for (const player of playersOf(state, team)) {
+    player.pos = cellCenter({ col: player.number, row });
   }
 }
 

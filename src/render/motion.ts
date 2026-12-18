@@ -5,6 +5,7 @@ import type { BallFlight, MatchState } from "../game/model";
 export const MOTION = {
   playerMoveSeconds: 0.2,
   playerHopHeight: 3,
+  playerOvershoot: 1,
   ballTransferSeconds: 0.16,
   ballTransferArc: 10,
   passArcHeight: 10,
@@ -43,6 +44,11 @@ interface BallTransfer {
   duration: number;
 }
 
+const easeOutBounce = (t: number): number => {
+  const c1 = MOTION.playerOvershoot;
+  const c3 = c1 + 1;
+  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
+};
 const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
 const easeOutQuad = (t: number): number => 1 - (1 - t) ** 2;
 const parabola = (t: number): number => 4 * t * (1 - t);
@@ -132,7 +138,7 @@ export class MatchAnimator {
       if (motion.duration > 0) {
         motion.elapsed = Math.min(motion.duration, motion.elapsed + dt);
         const t = motion.elapsed / motion.duration;
-        motion.groundPos = lerp(motion.from, motion.to, easeOutCubic(t));
+        motion.groundPos = lerp(motion.from, motion.to, easeOutBounce(t));
         motion.lift = t < 1 ? Math.sin(Math.PI * t) * MOTION.playerHopHeight : 0;
         motion.pos = { x: motion.groundPos.x, y: motion.groundPos.y - motion.lift };
         if (t >= 1) {

@@ -12,7 +12,7 @@ import { completeFailedSteal, completeUserAction, movePlayerOneCell, moveTeamOne
 import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
 import { drawReferenceLines } from "./court";
 import { MatchAnimator } from "./motion";
-import { drawBallShadow, drawChargeBar, drawRing } from "./sprites";
+import { drawChargeBar, drawRing } from "./sprites";
 import { TouchGesture } from "./touch";
 
 export interface MatchView {
@@ -57,8 +57,9 @@ export class GameScene extends Phaser.Scene {
   private state!: MatchState;
   private overlay!: Phaser.GameObjects.Graphics;
   private shirts = new Map<number, Phaser.GameObjects.Image>();
+  private playerShadows = new Map<number, Phaser.GameObjects.Image>();
   private numbers = new Map<number, Phaser.GameObjects.Text>();
-  private ballShadow!: Phaser.GameObjects.Graphics;
+  private ballShadow!: Phaser.GameObjects.Image;
   private ballImage!: Phaser.GameObjects.Image;
   private readonly animator = new MatchAnimator();
   private readonly gesture = new TouchGesture();
@@ -86,7 +87,10 @@ export class GameScene extends Phaser.Scene {
     this.animator.snap(this.state);
     for (const p of this.state.players) this.createShirt(p);
 
-    this.ballShadow = this.add.graphics().setDepth(10);
+    this.ballShadow = this.add.image(0, 0, SPRITES.ball.key)
+      .setTintFill(0x101820)
+      .setAlpha(0.45)
+      .setDepth(4999);
     this.ballImage = this.add.image(0, 0, SPRITES.ball.key).setDepth(5000);
     this.overlay = this.add.graphics().setDepth(10000);
 
@@ -105,6 +109,12 @@ export class GameScene extends Phaser.Scene {
     const numberColor = isHome && kit === "association"
       ? teamId === "nba-los-angeles-lakers" ? "#552583" : "#1f2937"
       : "#ffffff";
+    this.playerShadows.set(
+      p.id,
+      this.add.image(p.pos.x, p.pos.y + 5, kitKey(teamId, kit))
+        .setTintFill(0x101820)
+        .setAlpha(0.42),
+    );
     this.shirts.set(p.id, this.add.image(p.pos.x, p.pos.y, kitKey(teamId, kit)));
     this.numbers.set(
       p.id,
@@ -294,13 +304,17 @@ export class GameScene extends Phaser.Scene {
       const visual = this.animator.player(p.id);
       const pos = visual?.pos ?? p.pos;
       const depth = visual?.groundPos.y ?? p.pos.y;
-      this.shirts.get(p.id)?.setPosition(pos.x, pos.y).setDepth(depth);
-      this.numbers.get(p.id)?.setPosition(pos.x, pos.y).setDepth(depth + 0.5);
+      this.playerShadows.get(p.id)?.setPosition(visual?.groundPos.x ?? p.pos.x, depth + 5)
+        .setDepth(depth);
+      this.shirts.get(p.id)?.setPosition(pos.x, pos.y).setDepth(depth + 1);
+      this.numbers.get(p.id)?.setPosition(pos.x, pos.y).setDepth(depth + 1.5);
     }
 
     const ball = this.animator.ball();
-    this.ballShadow.clear();
-    if (ball.airborne) drawBallShadow(this.ballShadow, ball.groundPos, ball.height);
+    this.ballShadow
+      .setPosition(ball.groundPos.x, ball.groundPos.y + 4)
+      .setScale(ball.scale)
+      .setDepth(ball.groundPos.y - 0.5);
     this.ballImage
       .setPosition(ball.pos.x, ball.pos.y)
       .setScale(ball.scale)

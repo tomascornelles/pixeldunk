@@ -1,6 +1,13 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.17.0] - 2026-12-18
+
+### Cambiado
+- Tras encestar, el equipo anotador se recoloca en tres posiciones de su zona defensiva.
+- El desplazamiento de los jugadores termina con un rebote sutil.
+- Jugadores y balón proyectan una sombra con su misma silueta, desplazada hacia abajo.
+
 ## [0.16.1] - 2026-12-18
 
 ### Corregido
