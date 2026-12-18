@@ -1,6 +1,14 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.18.0] - 2026-12-18
+
+### Cambiado
+- Tras una canasta, la defensa se recoloca en transición: dorsal 2 al centro de la línea de triple; dorsales 1 y 3 una casilla más atrás a cada lado.
+- El deslizamiento defensivo mueve al equipo en bloque; si choca con el portador, ambos intercambian casilla y el robo se resuelve con la probabilidad habitual.
+- El exterior del campo usa el acento del equipo local.
+- El tiempo de turno muestra una barra de progreso decreciente.
+
 ## [0.17.0] - 2026-12-18
 
 ### Cambiado

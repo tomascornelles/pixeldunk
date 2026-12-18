@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { RULES } from "../core/constants";
 import { formatClock } from "../core/format";
 import type { MatchConfig } from "../game/model";
 import { GameScene, type MatchView } from "../render/GameScene";
@@ -8,7 +9,7 @@ export function mountGame(
   root: HTMLElement,
   canvasHost: HTMLElement,
   config: MatchConfig,
-  teamNames: { readonly home: string; readonly away: string },
+  teamNames: { readonly home: string; readonly away: string; readonly homeAccent: string },
   onExit: () => void,
 ): () => void {
   root.innerHTML = `
@@ -27,6 +28,11 @@ export function mountGame(
             </span>
             <span class="board-countdown" aria-label="Tiempo para decidir">
               <small>TURNO</small><b data-field="decision-clock">5</b>
+              <span class="turn-progress" data-field="turn-progress" role="progressbar"
+                aria-label="Tiempo de turno" aria-valuemin="0" aria-valuemax="${RULES.decisionSeconds}"
+                aria-valuenow="${RULES.decisionSeconds}">
+                <span></span>
+              </span>
             </span>
           </div>
         </div>
@@ -65,14 +71,14 @@ export function mountGame(
     if (element.textContent !== value) element.textContent = value;
   };
 
-  const scene = new GameScene(config, { onFrame: (view: MatchView) => render(view) });
+  const scene = new GameScene(config, teamNames.homeAccent, { onFrame: (view: MatchView) => render(view) });
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: canvasHost,
     width: 320,
     height: 480,
-    backgroundColor: "#c48a50",
+    backgroundColor: teamNames.homeAccent,
     render: { pixelArt: true, antialias: false },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene,
@@ -85,6 +91,13 @@ export function mountGame(
     setText("period", view.overtime ? "OT" : `P${view.period}`);
     setText("shot-clock", String(Math.ceil(view.shotClock)));
     setText("decision-clock", String(Math.ceil(view.decisionClock)));
+    const turnProgress = field("turn-progress");
+    const turnRatio = Math.max(0, Math.min(1, view.decisionClock / RULES.decisionSeconds));
+    const secondsLeft = Math.ceil(view.decisionClock);
+    if (turnProgress.getAttribute("aria-valuenow") !== String(secondsLeft)) {
+      turnProgress.setAttribute("aria-valuenow", String(secondsLeft));
+    }
+    turnProgress.style.setProperty("--turn-progress", String(turnRatio));
     const hint = field("controls-hint");
     const hintText = view.phase === "tipoff"
       ? "Toca dentro de la zona"
@@ -94,7 +107,7 @@ export function mountGame(
         ? "Desliza: corre al rebote"
       : view.userHasBall
         ? "Desliza 1 casilla · Toca compañero: pase · Mantén: tiro"
-        : "Desliza 1 casilla · Toca rival adyacente: robo";
+        : "Desliza: mueve defensa/roba · Toca rival adyacente: robo";
     if (hint.textContent !== hintText) hint.textContent = hintText;
     hint.hidden = view.phase === "break" || view.phase === "finished";
     const score = `${view.homeScore} – ${view.awayScore}`;

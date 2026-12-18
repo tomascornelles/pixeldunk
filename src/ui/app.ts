@@ -242,7 +242,14 @@ function kitChip(teamId: string, kit: Kit, selected: boolean, option: string): s
 
 function showGame(root: HTMLElement, canvasHost: HTMLElement): void {
   root.onclick = null;
-  const homeName = teams.find((team) => team.id === config.homeTeamId)?.name ?? "Local";
+  const homeTeam = teams.find((team) => team.id === config.homeTeamId);
+  const homeName = homeTeam?.name ?? "Local";
   const awayName = teams.find((team) => team.id === config.awayTeamId)?.name ?? "Visitante";
-  mountGame(root, canvasHost, config, { home: homeName, away: awayName }, () => showHome(root, canvasHost));
+  mountGame(
+    root,
+    canvasHost,
+    config,
+    { home: homeName, away: awayName, homeAccent: homeTeam?.accent ?? "#c48a50" },
+    () => showHome(root, canvasHost),
+  );
 }

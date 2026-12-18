@@ -69,7 +69,11 @@ export class GameScene extends Phaser.Scene {
   private lastTurnNumber = 0;
   private lastPeriod = 0;
 
-  constructor(private readonly config: MatchConfig, private readonly hooks: GameHooks) {
+  constructor(
+    private readonly config: MatchConfig,
+    private readonly homeAccent: string,
+    private readonly hooks: GameHooks,
+  ) {
     super({ key: "game" });
   }
 
@@ -79,6 +83,7 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     this.add.image(0, 0, courtKey(this.config.homeTeamId)).setOrigin(0, 0);
+    this.drawCourtAccent();
     drawReferenceLines(this.add.graphics());
 
     this.state = createMatch(this.config, "home");
@@ -99,6 +104,16 @@ export class GameScene extends Phaser.Scene {
       if (p.isDown) this.gesture.move({ x: p.x, y: p.y });
     });
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onRelease(p));
+  }
+
+  private drawCourtAccent(): void {
+    const g = this.add.graphics();
+    const color = Phaser.Display.Color.HexStringToColor(this.homeAccent).color;
+    g.fillStyle(color, 1);
+    g.fillRect(0, 0, COURT.width, COURT.margin);
+    g.fillRect(0, COURT.height - COURT.margin, COURT.width, COURT.margin);
+    g.fillRect(0, COURT.margin, COURT.margin, COURT.height - COURT.margin * 2);
+    g.fillRect(COURT.width - COURT.margin, COURT.margin, COURT.margin, COURT.height - COURT.margin * 2);
   }
 
   /** Camiseta del jugador con su número. Cada lado usa el equipo y la equipación elegidos. */

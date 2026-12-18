@@ -174,11 +174,12 @@ function land(state: MatchState, flight: BallFlight): void {
 
 }
 
-/** Tras anotar, el equipo pasa a defender en la mitad de su propio aro. */
+/** Tras anotar, el equipo se coloca alrededor del aro que defenderá en la siguiente posesión. */
 function moveTeamToDefensiveHalf(state: MatchState, team: TeamId): void {
-  // Home attacks the top hoop, so its defensive zone is the bottom and vice versa.
-  const row = team === "home" ? GRID.rows - 3 : 2;
+  const centerRow = team === "home" ? 2 : GRID.rows - 3;
+  const wingRow = team === "home" ? centerRow + 1 : centerRow - 1;
   for (const player of playersOf(state, team)) {
+    const row = player.number === 2 ? centerRow : wingRow;
     player.pos = cellCenter({ col: player.number, row });
   }
 }

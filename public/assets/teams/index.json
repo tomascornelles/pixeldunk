@@ -1,122 +1,152 @@
 [
   {
     "id": "nba-atlanta-hawks",
-    "name": "Atlanta Hawks"
+    "name": "Atlanta Hawks",
+    "accent": "#e03a3e"
   },
   {
     "id": "nba-boston-celtics",
-    "name": "Boston Celtics"
+    "name": "Boston Celtics",
+    "accent": "#007a33"
   },
   {
     "id": "nba-brooklyn-nets",
-    "name": "Brooklyn Nets"
+    "name": "Brooklyn Nets",
+    "accent": "#111111"
   },
   {
     "id": "nba-charlotte-hornets",
-    "name": "Charlotte Hornets"
+    "name": "Charlotte Hornets",
+    "accent": "#1d1160"
   },
   {
     "id": "nba-chicago-bulls",
-    "name": "Chicago Bulls"
+    "name": "Chicago Bulls",
+    "accent": "#ce1141"
   },
   {
     "id": "nba-cleveland-cavaliers",
-    "name": "Cleveland Cavaliers"
+    "name": "Cleveland Cavaliers",
+    "accent": "#860038"
   },
   {
     "id": "nba-dallas-mavericks",
-    "name": "Dallas Mavericks"
+    "name": "Dallas Mavericks",
+    "accent": "#00538c"
   },
   {
     "id": "nba-denver-nuggets",
-    "name": "Denver Nuggets"
+    "name": "Denver Nuggets",
+    "accent": "#0e2240"
   },
   {
     "id": "nba-detroit-pistons",
-    "name": "Detroit Pistons"
+    "name": "Detroit Pistons",
+    "accent": "#c8102e"
   },
   {
     "id": "nba-golden-state-warriors",
-    "name": "Golden State Warriors"
+    "name": "Golden State Warriors",
+    "accent": "#1d428a"
   },
   {
     "id": "nba-houston-rockets",
-    "name": "Houston Rockets"
+    "name": "Houston Rockets",
+    "accent": "#ce1141"
   },
   {
     "id": "nba-indiana-pacers",
-    "name": "Indiana Pacers"
+    "name": "Indiana Pacers",
+    "accent": "#002d62"
   },
   {
     "id": "nba-la-clippers",
-    "name": "LA Clippers"
+    "name": "LA Clippers",
+    "accent": "#c8102e"
   },
   {
     "id": "nba-los-angeles-lakers",
-    "name": "Los Angeles Lakers"
+    "name": "Los Angeles Lakers",
+    "accent": "#FDB927"
   },
   {
     "id": "nba-memphis-grizzlies",
-    "name": "Memphis Grizzlies"
+    "name": "Memphis Grizzlies",
+    "accent": "#5d76a9"
   },
   {
     "id": "nba-miami-heat",
-    "name": "Miami Heat"
+    "name": "Miami Heat",
+    "accent": "#98002e"
   },
   {
     "id": "nba-milwaukee-bucks",
-    "name": "Milwaukee Bucks"
+    "name": "Milwaukee Bucks",
+    "accent": "#00471b"
   },
   {
     "id": "nba-minnesota-timberwolves",
-    "name": "Minnesota Timberwolves"
+    "name": "Minnesota Timberwolves",
+    "accent": "#0c2340"
   },
   {
     "id": "nba-new-orleans-pelicans",
-    "name": "New Orleans Pelicans"
+    "name": "New Orleans Pelicans",
+    "accent": "#0c2340"
   },
   {
     "id": "nba-new-york-knicks",
-    "name": "New York Knicks"
+    "name": "New York Knicks",
+    "accent": "#006bb6"
   },
   {
     "id": "nba-oklahoma-city-thunder",
-    "name": "Oklahoma City Thunder"
+    "name": "Oklahoma City Thunder",
+    "accent": "#007ac1"
   },
   {
     "id": "nba-orlando-magic",
-    "name": "Orlando Magic"
+    "name": "Orlando Magic",
+    "accent": "#0077c0"
   },
   {
     "id": "nba-philadelphia-76ers",
-    "name": "Philadelphia 76ers"
+    "name": "Philadelphia 76ers",
+    "accent": "#006bb6"
   },
   {
     "id": "nba-phoenix-suns",
-    "name": "Phoenix Suns"
+    "name": "Phoenix Suns",
+    "accent": "#1d1160"
   },
   {
     "id": "nba-portland-trail-blazers",
-    "name": "Portland Trail Blazers"
+    "name": "Portland Trail Blazers",
+    "accent": "#e03a3e"
   },
   {
     "id": "nba-sacramento-kings",
-    "name": "Sacramento Kings"
+    "name": "Sacramento Kings",
+    "accent": "#5a2d81"
   },
   {
     "id": "nba-san-antonio-spurs",
-    "name": "San Antonio Spurs"
+    "name": "San Antonio Spurs",
+    "accent": "#8a8d8f"
   },
   {
     "id": "nba-toronto-raptors",
-    "name": "Toronto Raptors"
+    "name": "Toronto Raptors",
+    "accent": "#ce1141"
   },
   {
     "id": "nba-utah-jazz",
-    "name": "Utah Jazz"
+    "name": "Utah Jazz",
+    "accent": "#002b5c"
   },
   {
     "id": "nba-washington-wizards",
-    "name": "Washington Wizards"
+    "name": "Washington Wizards",
+    "accent": "#e31837"
   }
 ]

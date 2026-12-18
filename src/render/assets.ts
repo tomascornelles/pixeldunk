@@ -6,6 +6,7 @@ export { KITS, type Kit };
 export interface TeamInfo {
   readonly id: string;
   readonly name: string;
+  readonly accent: string;
 }
 
 export const SPRITES = {

@@ -23,23 +23,67 @@ export function movePlayerOneCell(state: MatchState, player: Player, dc: number,
   return true;
 }
 
-/** En defensa, desplaza a todos los jugadores propios una casilla en la misma dirección. */
-export function moveTeamOneCell(state: MatchState, team: Player["team"], dc: number, dr: number): boolean {
+/** En defensa, desplaza al equipo y resuelve el choque con el portador como intento de robo. */
+export function moveTeamOneCell(
+  state: MatchState,
+  team: Player["team"],
+  dc: number,
+  dr: number,
+  rng: () => number = Math.random,
+): boolean {
   if (Math.abs(dc) > 1 || Math.abs(dr) > 1 || (dc === 0 && dr === 0)) return false;
   const teamPlayers = playersOf(state, team);
-  const moves = teamPlayers.flatMap((player) => {
-    const cell = stepCell(cellAt(player.pos), dc, dr);
-    return cell ? [{ player, cell }] : [];
-  });
-  if (moves.length !== teamPlayers.length) return false;
-  if (new Set(moves.map(({ cell }) => `${cell.col},${cell.row}`)).size !== moves.length) return false;
-  if (moves.some(({ cell }) => state.players.some((other) =>
-    other.team !== team && cellAt(other.pos).col === cell.col && cellAt(other.pos).row === cell.row,
-  ))) return false;
+  const holder = state.ball.holder === null ? null : state.players[state.ball.holder];
+  if (!holder || holder.team === team || state.ball.flight) return false;
 
-  for (const { player, cell } of moves) player.pos = cellCenter(cell);
-  if (state.ball.holder !== null && teamPlayers.some((player) => player.id === state.ball.holder)) {
-    state.ball.pos = { ...state.players[state.ball.holder].pos };
+  const intendedMoves = teamPlayers.flatMap((player) => {
+    const cell = stepCell(cellAt(player.pos), dc, dr);
+    return cell ? [{ player, from: cellAt(player.pos), cell }] : [];
+  });
+  const holderCell = cellAt(holder.pos);
+  const collision = intendedMoves.find(({ cell }) =>
+    cell.col === holderCell.col && cell.row === holderCell.row,
+  );
+  const planned = intendedMoves.filter(({ player, cell }) => {
+    if (state.players.some((other) => other.team !== team && other.id !== holder.id
+      && cellAt(other.pos).col === cell.col && cellAt(other.pos).row === cell.row)) return false;
+    return !collision || player.id === collision.player.id
+      || cell.col !== collision.from.col || cell.row !== collision.from.row;
+  });
+
+  // A move into a teammate's cell is valid only when that teammate also moves.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const move of [...planned]) {
+      const blocksMove = teamPlayers.some((other) =>
+        other.id !== move.player.id
+        && cellAt(other.pos).col === move.cell.col
+        && cellAt(other.pos).row === move.cell.row
+        && !planned.some((candidate) => candidate.player.id === other.id),
+      );
+      if (blocksMove) {
+        planned.splice(planned.indexOf(move), 1);
+        changed = true;
+      }
+    }
+  }
+  if (planned.length === 0) return false;
+
+  for (const { player, cell } of planned) player.pos = cellCenter(cell);
+
+  const winningSteal = collision !== undefined && planned.some((move) => move.player.id === collision.player.id)
+    && rng() < RULES.stealChance;
+  if (collision && planned.some((move) => move.player.id === collision.player.id)) {
+    // Both players exchange cells whether the defender wins the ball or not.
+    holder.pos = cellCenter(collision.from);
+    state.ball.pos = { ...(winningSteal ? collision.player.pos : holder.pos) };
+    if (winningSteal) {
+      state.ball.holder = collision.player.id;
+      state.ball.lastPasser = null;
+      state.possessionTeam = team;
+      state.shotClockSeconds = RULES.possessionSeconds;
+    }
   }
   return true;
 }
