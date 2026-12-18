@@ -284,7 +284,9 @@ export function MatchScreen(): JSX.Element {
 
       /* Teclado: capturar eventos de presión (edge-triggered) */
       const onKeyDown = (e: KeyboardEvent) => {
-        justPressedRef.current.add(e.key.toLowerCase());
+        if (e.key !== 'F5') {
+          justPressedRef.current.add(e.key.toLowerCase());
+        }
       };
       window.addEventListener('keydown', onKeyDown);
 
@@ -452,6 +454,23 @@ export function MatchScreen(): JSX.Element {
     }
   }, []);
 
+  const handleRefresh = useCallback(() => {
+    void resetMatch();
+  }, [resetMatch]);
+
+  /* F5 reinicia el partido en lugar de recargar la página */
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F5') {
+        e.preventDefault();
+        void resetMatch();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [resetMatch]);
+
   /* ━ Limpiar al desmontar ━ */
   useEffect(() => {
     return () => {
@@ -487,18 +506,3 @@ export function MatchScreen(): JSX.Element {
     </div>
   );
 }
-/* Forzar actualización / reinicio del partido (tecla F5) */
-if (justPressed.has('f5')) {
-  resetMatch();
-}
-
-/* Botón de actualización en el HUD */
-
-
-/* Forzar actualizacion / reinicio del partido (tecla F5) */
-if (justPressedRef.current.has('f5')) {
-  resetMatch();
-}
-const handleRefresh = useCallback(() => {
-  resetMatch();
-}, []);

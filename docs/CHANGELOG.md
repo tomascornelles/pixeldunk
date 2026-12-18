@@ -2,6 +2,18 @@
 
 Historial cronológico. Formato: `MAJOR.MINOR.PATCH` según `docs/VERSIONING.md`.
 
+## 1.0.1 — 2026-12-18
+
+**Tipo:** fix.
+
+**Descripción:** corregido un `ReferenceError` al cargar la pantalla de partido.
+
+**Correcciones:**
+- Movido `handleRefresh` al ámbito de `MatchScreen` y eliminadas referencias a `justPressed` fuera del componente.
+- F5 ahora reinicia el partido sin recargar la página.
+
+**Pruebas:** `npm run build` correcto. `npm test -- --run` falla en pruebas del motor y temporada ajenas a este cambio.
+
 ## 1.0.0 — 2026-12-16
 
 **Tipo:** inicial / mantenimiento (sin cambio funcional de juego).
