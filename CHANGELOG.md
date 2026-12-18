@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.15.0] - 2026-12-18
+
+### Cambiado
+- En defensa, deslizar desplaza a los tres jugadores del equipo una casilla en la dirección indicada.
+- Tras encestar, el equipo anotador se repliega a la mitad de su propio aro antes del saque de fondo.
+
 ## [0.14.0] - 2026-12-18
 
 ### Añadido

@@ -23,6 +23,27 @@ export function movePlayerOneCell(state: MatchState, player: Player, dc: number,
   return true;
 }
 
+/** En defensa, desplaza a todos los jugadores propios una casilla en la misma dirección. */
+export function moveTeamOneCell(state: MatchState, team: Player["team"], dc: number, dr: number): boolean {
+  if (Math.abs(dc) > 1 || Math.abs(dr) > 1 || (dc === 0 && dr === 0)) return false;
+  const teamPlayers = playersOf(state, team);
+  const moves = teamPlayers.flatMap((player) => {
+    const cell = stepCell(cellAt(player.pos), dc, dr);
+    return cell ? [{ player, cell }] : [];
+  });
+  if (moves.length !== teamPlayers.length) return false;
+  if (new Set(moves.map(({ cell }) => `${cell.col},${cell.row}`)).size !== moves.length) return false;
+  if (moves.some(({ cell }) => state.players.some((other) =>
+    other.team !== team && cellAt(other.pos).col === cell.col && cellAt(other.pos).row === cell.row,
+  ))) return false;
+
+  for (const { player, cell } of moves) player.pos = cellCenter(cell);
+  if (state.ball.holder !== null && teamPlayers.some((player) => player.id === state.ball.holder)) {
+    state.ball.pos = { ...state.players[state.ball.holder].pos };
+  }
+  return true;
+}
+
 /**
  * Respuesta de un turno de la IA:
  * - con balón propio, avanza, pasa bajo presión o tira cerca del aro;

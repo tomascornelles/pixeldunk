@@ -1,8 +1,9 @@
 import { RULES } from "../core/constants";
-import { resolveAiTurn, resolveFailedSteal, movePlayerOneCell } from "./ai";
+import { resolveAiTurn, resolveFailedSteal, movePlayerOneCell, moveTeamOneCell } from "./ai";
 import type { MatchState } from "./model";
 
 export { movePlayerOneCell };
+export { moveTeamOneCell };
 
 /** Consume la acción del usuario; la IA responde ya o al resolverse el vuelo del balón. */
 export function completeUserAction(

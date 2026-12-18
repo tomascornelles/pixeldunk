@@ -8,7 +8,7 @@ import type { MatchConfig, MatchState, Phase, Player } from "../game/model";
 import { attackBasket, holderTeam, nearestPlayer, playersOf } from "../game/queries";
 import { zoneBands, type ZoneBands } from "../game/shot";
 import { moveClosestPlayerTowardBall, moveFormation } from "../game/ai";
-import { completeFailedSteal, completeUserAction, movePlayerOneCell } from "../game/turns";
+import { completeFailedSteal, completeUserAction, movePlayerOneCell, moveTeamOneCell } from "../game/turns";
 import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
 import { drawReferenceLines } from "./court";
 import { MatchAnimator } from "./motion";
@@ -243,6 +243,13 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const holder = this.state.players[holderId];
+    if (holder.team !== this.state.userTeam) {
+      const [dc, dr] = direction8(direction);
+      if (moveTeamOneCell(this.state, this.state.userTeam, dc, dr)) {
+        completeUserAction(this.state, Math.random, null);
+      }
+      return;
+    }
     const actor = holder.team === this.state.userTeam
       ? holder
       : nearestPlayer(playersOf(this.state, this.state.userTeam), holder.pos);
