@@ -1,6 +1,13 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.16.0] - 2026-12-18
+
+### Cambiado
+- Los avisos de actualización usan un modal accesible en lugar de `alert`.
+- El icono de actualización gira mientras busca y se convierte en check cuando la app está al día.
+- Los errores de comprobación se muestran en el mismo modal.
+
 ## [0.15.0] - 2026-12-18
 
 ### Cambiado

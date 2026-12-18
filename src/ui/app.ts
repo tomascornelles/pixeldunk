@@ -29,17 +29,61 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
       <img class="logo" src="assets/logo.png" alt="" width="160" height="160" />
       <h1 id="title">PixelDunk</h1>
       <button type="button" class="btn" data-action="play" aria-label="Jugar">▶</button>
-      <button type="button" class="btn btn-ghost" data-action="update" aria-label="Buscar actualización">⟳</button>
+      <button type="button" class="btn btn-ghost update-button" data-action="update" aria-label="Buscar actualización">
+        <span class="update-icon" aria-hidden="true">⟳</span>
+      </button>
       <p class="version">v${APP_VERSION}</p>
+      <dialog class="status-dialog" aria-labelledby="status-title">
+        <div class="status-mark" data-status-mark aria-hidden="true">⟳</div>
+        <h2 id="status-title" data-status-title>Buscando actualización</h2>
+        <p data-status-message role="status" aria-live="polite">Conectando…</p>
+        <button type="button" class="btn btn-secondary status-close" data-action="close-status">Cerrar</button>
+      </dialog>
     </section>`;
 
   root.querySelector<HTMLButtonElement>('[data-action="play"]')?.addEventListener("click", () => {
     showSetup(root, canvasHost, true);
   });
 
-  root.querySelector<HTMLButtonElement>('[data-action="update"]')?.addEventListener("click", async () => {
-    const found = await checkForUpdate().catch(() => false);
-    if (!found) alert("✓");
+  const updateButton = root.querySelector<HTMLButtonElement>('[data-action="update"]');
+  updateButton?.addEventListener("click", async () => {
+    if (updateButton.disabled) return;
+    updateButton.disabled = true;
+    updateButton.dataset.state = "checking";
+    updateButton.setAttribute("aria-label", "Buscando actualización");
+    const dialog = root.querySelector<HTMLDialogElement>(".status-dialog");
+    const mark = root.querySelector<HTMLElement>("[data-status-mark]");
+    const title = root.querySelector<HTMLElement>("[data-status-title]");
+    const message = root.querySelector<HTMLElement>("[data-status-message]");
+    if (mark) mark.textContent = "⟳";
+    if (title) title.textContent = "Buscando actualización";
+    if (message) message.textContent = "Conectando…";
+    dialog?.showModal();
+
+    try {
+      const found = await checkForUpdate();
+      if (found) {
+        if (title) title.textContent = "Actualización disponible";
+        if (message) message.textContent = "Instalando la nueva versión…";
+      } else {
+        updateButton.dataset.state = "current";
+        updateButton.setAttribute("aria-label", "Aplicación actualizada");
+        if (mark) mark.textContent = "✓";
+        if (title) title.textContent = "Todo actualizado";
+        if (message) message.textContent = "Ya tienes la última versión.";
+        updateButton.disabled = false;
+      }
+    } catch {
+      updateButton.dataset.state = "error";
+      updateButton.setAttribute("aria-label", "No se pudo buscar actualización");
+      if (mark) mark.textContent = "!";
+      if (title) title.textContent = "Sin conexión";
+      if (message) message.textContent = "No se pudo comprobar si hay una versión nueva.";
+      updateButton.disabled = false;
+    }
+  });
+  root.querySelector<HTMLButtonElement>('[data-action="close-status"]')?.addEventListener("click", () => {
+    root.querySelector<HTMLDialogElement>(".status-dialog")?.close();
   });
 }
 
