@@ -1,0 +1,202 @@
+import Phaser from "phaser";
+import { TIPOFF } from "../core/constants";
+import { dist, sub } from "../core/geometry";
+import { pass, resolveTipOff, startShot, stealBall } from "../game/actions";
+import { continueToNextPeriod, createMatch, stepMatch } from "../game/match";
+import type { MatchConfig, MatchState, Phase, Player } from "../game/model";
+import { attackBasket, holderTeam } from "../game/queries";
+import { zoneBands, type ZoneBands } from "../game/shot";
+import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
+import { drawReferenceLines } from "./court";
+import { drawChargeBar, drawRing } from "./sprites";
+import { TouchGesture } from "./touch";
+
+export interface MatchView {
+  readonly homeScore: number;
+  readonly awayScore: number;
+  readonly clock: number;
+  readonly period: number;
+  readonly overtime: boolean;
+  readonly phase: Phase;
+}
+
+export interface GameHooks {
+  onFrame(view: MatchView): void;
+}
+
+const TIPOFF_BANDS: ZoneBands = {
+  green: { from: TIPOFF.from, to: TIPOFF.to },
+  yellow: { from: TIPOFF.from, to: TIPOFF.to },
+};
+
+/** Posición de la flecha del saque inicial: va de izquierda a derecha en bucle. */
+const tipoffProgress = (now: number): number => (now % TIPOFF.cycleMs) / TIPOFF.cycleMs;
+
+/** Escena de Phaser: dibuja campo, camisetas y balón, y traduce toques en acciones. */
+export class GameScene extends Phaser.Scene {
+  private state!: MatchState;
+  private overlay!: Phaser.GameObjects.Graphics;
+  private shirts = new Map<number, Phaser.GameObjects.Image>();
+  private numbers = new Map<number, Phaser.GameObjects.Text>();
+  private ballImage!: Phaser.GameObjects.Image;
+  private readonly gesture = new TouchGesture();
+  private paused = false;
+  private lastHome = 0;
+  private lastAway = 0;
+
+  constructor(private readonly config: MatchConfig, private readonly hooks: GameHooks) {
+    super({ key: "game" });
+  }
+
+  preload(): void {
+    preloadAssets(this.load, [this.config.homeTeamId, this.config.awayTeamId]);
+  }
+
+  create(): void {
+    this.add.image(0, 0, courtKey(this.config.homeTeamId)).setOrigin(0, 0);
+    drawReferenceLines(this.add.graphics());
+
+    this.state = createMatch(this.config, "home");
+    for (const p of this.state.players) this.createShirt(p);
+
+    this.ballImage = this.add.image(0, 0, SPRITES.ball.key).setDepth(5000);
+    this.overlay = this.add.graphics().setDepth(10000);
+
+    this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPress(p));
+    this.input.on("pointerup", () => this.onRelease());
+  }
+
+  /** Camiseta del jugador con su número. Cada lado usa el equipo y la equipación elegidos. */
+  private createShirt(p: Player): void {
+    const isHome = p.team === "home";
+    const teamId = isHome ? this.config.homeTeamId : this.config.awayTeamId;
+    const kit = isHome ? this.config.homeKit : this.config.awayKit;
+    this.shirts.set(p.id, this.add.image(p.pos.x, p.pos.y, kitKey(teamId, kit)));
+    this.numbers.set(
+      p.id,
+      this.add.text(p.pos.x, p.pos.y, String(p.number), {
+        fontFamily: '"Titan One", sans-serif',
+        fontSize: "10px",
+        color: isHome && kit === "association" ? "#1f2937" : "#ffffff",
+      }).setOrigin(0.5, 0.5),
+    );
+  }
+
+  update(_time: number, delta: number): void {
+    if (!this.paused) stepMatch(this.state, delta / 1000, Math.random);
+    this.celebrateScore();
+    this.draw();
+    this.hooks.onFrame({
+      homeScore: this.state.score.home,
+      awayScore: this.state.score.away,
+      clock: this.state.clockSeconds,
+      period: this.state.period,
+      overtime: this.state.period > this.config.quarters,
+      phase: this.state.phase,
+    });
+  }
+
+  setPaused(value: boolean): void {
+    this.paused = value;
+  }
+
+  restartMatch(): void {
+    this.state = createMatch(this.config, "home");
+    this.paused = false;
+    this.lastHome = 0;
+    this.lastAway = 0;
+  }
+
+  continuePeriod(): void {
+    continueToNextPeriod(this.state);
+  }
+
+  /** En el saque inicial, el toque decide al instante según la posición de la flecha. */
+  private onPress(p: Phaser.Input.Pointer): void {
+    if (this.paused) return;
+    if (this.state.phase === "tipoff") {
+      resolveTipOff(this.state, tipoffProgress(this.time.now));
+      return;
+    }
+    // Durante la pausa tras canasta no se puede actuar.
+    if (this.state.ball.lock > 0) return;
+    this.gesture.down(this.time.now, { x: p.x, y: p.y });
+  }
+
+  /** Muestra +2 o +3 sobre el aro que ha encajado el tanto. Dura 1 s. */
+  private celebrateScore(): void {
+    const { home, away } = this.state.score;
+    if (home > this.lastHome) this.popPoints("home", home - this.lastHome);
+    if (away > this.lastAway) this.popPoints("away", away - this.lastAway);
+    this.lastHome = home;
+    this.lastAway = away;
+  }
+
+  private popPoints(team: "home" | "away", points: number): void {
+    const basket = attackBasket(team);
+    const y = basket.y < 240 ? basket.y + 30 : basket.y - 30;
+    const label = this.add
+      .text(basket.x, y, "+" + String(points), {
+        fontFamily: '"Titan One", sans-serif',
+        fontSize: "18px",
+        color: "#ffe66d",
+        stroke: "#1f2937",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(20000);
+    this.tweens.add({
+      targets: label,
+      y: y - 40,
+      alpha: 0,
+      duration: 1000,
+      ease: "Sine.easeOut",
+      onComplete: () => label.destroy(),
+    });
+  }
+
+  private onRelease(): void {
+    const result = this.gesture.up(this.time.now);
+    if (!result || this.paused || this.state.phase !== "playing") return;
+    if (result.kind === "tap") {
+      this.handleTap(result.pos);
+      return;
+    }
+    if (holderTeam(this.state) === this.state.userTeam) startShot(this.state, result.charge, Math.random);
+  }
+
+  private handleTap(pos: { x: number; y: number }): void {
+    const holderId = this.state.ball.holder;
+    if (holderId === null) return;
+    const holder = this.state.players[holderId];
+    if (holder.team === this.state.userTeam) {
+      pass(this.state, sub(pos, holder.pos));
+    } else {
+      stealBall(this.state, Math.random);
+    }
+  }
+
+  private draw(): void {
+    for (const p of this.state.players) {
+      this.shirts.get(p.id)?.setPosition(p.pos.x, p.pos.y).setDepth(p.pos.y);
+      this.numbers.get(p.id)?.setPosition(p.pos.x, p.pos.y).setDepth(p.pos.y + 0.5);
+    }
+    this.ballImage.setPosition(this.state.ball.pos.x, this.state.ball.pos.y);
+
+    const g = this.overlay;
+    g.clear();
+    const holderId = this.state.ball.holder;
+    const holder = holderId === null ? null : this.state.players[holderId];
+    if (holder) drawRing(g, holder.pos);
+
+    if (this.state.phase === "tipoff") {
+      drawChargeBar(g, { x: 100, y: 190 }, tipoffProgress(this.time.now), TIPOFF_BANDS, 120);
+      return;
+    }
+    const charge = this.gesture.chargeAt(this.time.now);
+    if (charge !== null && this.state.phase === "playing" && holder && holder.team === this.state.userTeam) {
+      const bands = zoneBands(dist(holder.pos, attackBasket(holder.team)));
+      drawChargeBar(g, { x: holder.pos.x - 30, y: holder.pos.y - 34 }, charge, bands);
+    }
+  }
+}

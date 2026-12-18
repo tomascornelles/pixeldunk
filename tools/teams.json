@@ -1,0 +1,153 @@
+[
+  {
+    "id": "nba-atlanta-hawks",
+    "name": "Atlanta Hawks",
+    "color": "#e03a3e"
+  },
+  {
+    "id": "nba-boston-celtics",
+    "name": "Boston Celtics",
+    "color": "#007a33"
+  },
+  {
+    "id": "nba-brooklyn-nets",
+    "name": "Brooklyn Nets",
+    "color": "#111111",
+    "lines": "#ffffff"
+  },
+  {
+    "id": "nba-charlotte-hornets",
+    "name": "Charlotte Hornets",
+    "color": "#1d1160"
+  },
+  {
+    "id": "nba-chicago-bulls",
+    "name": "Chicago Bulls",
+    "color": "#ce1141"
+  },
+  {
+    "id": "nba-cleveland-cavaliers",
+    "name": "Cleveland Cavaliers",
+    "color": "#860038"
+  },
+  {
+    "id": "nba-dallas-mavericks",
+    "name": "Dallas Mavericks",
+    "color": "#00538c"
+  },
+  {
+    "id": "nba-denver-nuggets",
+    "name": "Denver Nuggets",
+    "color": "#0e2240"
+  },
+  {
+    "id": "nba-detroit-pistons",
+    "name": "Detroit Pistons",
+    "color": "#c8102e"
+  },
+  {
+    "id": "nba-golden-state-warriors",
+    "name": "Golden State Warriors",
+    "color": "#1d428a"
+  },
+  {
+    "id": "nba-houston-rockets",
+    "name": "Houston Rockets",
+    "color": "#ce1141"
+  },
+  {
+    "id": "nba-indiana-pacers",
+    "name": "Indiana Pacers",
+    "color": "#002d62"
+  },
+  {
+    "id": "nba-la-clippers",
+    "name": "LA Clippers",
+    "color": "#c8102e"
+  },
+  {
+    "id": "nba-los-angeles-lakers",
+    "name": "Los Angeles Lakers",
+    "color": "#552583"
+  },
+  {
+    "id": "nba-memphis-grizzlies",
+    "name": "Memphis Grizzlies",
+    "color": "#5d76a9"
+  },
+  {
+    "id": "nba-miami-heat",
+    "name": "Miami Heat",
+    "color": "#98002e"
+  },
+  {
+    "id": "nba-milwaukee-bucks",
+    "name": "Milwaukee Bucks",
+    "color": "#00471b"
+  },
+  {
+    "id": "nba-minnesota-timberwolves",
+    "name": "Minnesota Timberwolves",
+    "color": "#0c2340"
+  },
+  {
+    "id": "nba-new-orleans-pelicans",
+    "name": "New Orleans Pelicans",
+    "color": "#0c2340"
+  },
+  {
+    "id": "nba-new-york-knicks",
+    "name": "New York Knicks",
+    "color": "#006bb6"
+  },
+  {
+    "id": "nba-oklahoma-city-thunder",
+    "name": "Oklahoma City Thunder",
+    "color": "#007ac1"
+  },
+  {
+    "id": "nba-orlando-magic",
+    "name": "Orlando Magic",
+    "color": "#0077c0"
+  },
+  {
+    "id": "nba-philadelphia-76ers",
+    "name": "Philadelphia 76ers",
+    "color": "#006bb6"
+  },
+  {
+    "id": "nba-phoenix-suns",
+    "name": "Phoenix Suns",
+    "color": "#1d1160"
+  },
+  {
+    "id": "nba-portland-trail-blazers",
+    "name": "Portland Trail Blazers",
+    "color": "#e03a3e"
+  },
+  {
+    "id": "nba-sacramento-kings",
+    "name": "Sacramento Kings",
+    "color": "#5a2d81"
+  },
+  {
+    "id": "nba-san-antonio-spurs",
+    "name": "San Antonio Spurs",
+    "color": "#8a8d8f"
+  },
+  {
+    "id": "nba-toronto-raptors",
+    "name": "Toronto Raptors",
+    "color": "#ce1141"
+  },
+  {
+    "id": "nba-utah-jazz",
+    "name": "Utah Jazz",
+    "color": "#002b5c"
+  },
+  {
+    "id": "nba-washington-wizards",
+    "name": "Washington Wizards",
+    "color": "#e31837"
+  }
+]

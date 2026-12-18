@@ -1,0 +1,122 @@
+[
+  {
+    "id": "nba-atlanta-hawks",
+    "name": "Atlanta Hawks"
+  },
+  {
+    "id": "nba-boston-celtics",
+    "name": "Boston Celtics"
+  },
+  {
+    "id": "nba-brooklyn-nets",
+    "name": "Brooklyn Nets"
+  },
+  {
+    "id": "nba-charlotte-hornets",
+    "name": "Charlotte Hornets"
+  },
+  {
+    "id": "nba-chicago-bulls",
+    "name": "Chicago Bulls"
+  },
+  {
+    "id": "nba-cleveland-cavaliers",
+    "name": "Cleveland Cavaliers"
+  },
+  {
+    "id": "nba-dallas-mavericks",
+    "name": "Dallas Mavericks"
+  },
+  {
+    "id": "nba-denver-nuggets",
+    "name": "Denver Nuggets"
+  },
+  {
+    "id": "nba-detroit-pistons",
+    "name": "Detroit Pistons"
+  },
+  {
+    "id": "nba-golden-state-warriors",
+    "name": "Golden State Warriors"
+  },
+  {
+    "id": "nba-houston-rockets",
+    "name": "Houston Rockets"
+  },
+  {
+    "id": "nba-indiana-pacers",
+    "name": "Indiana Pacers"
+  },
+  {
+    "id": "nba-la-clippers",
+    "name": "LA Clippers"
+  },
+  {
+    "id": "nba-los-angeles-lakers",
+    "name": "Los Angeles Lakers"
+  },
+  {
+    "id": "nba-memphis-grizzlies",
+    "name": "Memphis Grizzlies"
+  },
+  {
+    "id": "nba-miami-heat",
+    "name": "Miami Heat"
+  },
+  {
+    "id": "nba-milwaukee-bucks",
+    "name": "Milwaukee Bucks"
+  },
+  {
+    "id": "nba-minnesota-timberwolves",
+    "name": "Minnesota Timberwolves"
+  },
+  {
+    "id": "nba-new-orleans-pelicans",
+    "name": "New Orleans Pelicans"
+  },
+  {
+    "id": "nba-new-york-knicks",
+    "name": "New York Knicks"
+  },
+  {
+    "id": "nba-oklahoma-city-thunder",
+    "name": "Oklahoma City Thunder"
+  },
+  {
+    "id": "nba-orlando-magic",
+    "name": "Orlando Magic"
+  },
+  {
+    "id": "nba-philadelphia-76ers",
+    "name": "Philadelphia 76ers"
+  },
+  {
+    "id": "nba-phoenix-suns",
+    "name": "Phoenix Suns"
+  },
+  {
+    "id": "nba-portland-trail-blazers",
+    "name": "Portland Trail Blazers"
+  },
+  {
+    "id": "nba-sacramento-kings",
+    "name": "Sacramento Kings"
+  },
+  {
+    "id": "nba-san-antonio-spurs",
+    "name": "San Antonio Spurs"
+  },
+  {
+    "id": "nba-toronto-raptors",
+    "name": "Toronto Raptors"
+  },
+  {
+    "id": "nba-utah-jazz",
+    "name": "Utah Jazz"
+  },
+  {
+    "id": "nba-washington-wizards",
+    "name": "Washington Wizards"
+  }
+]

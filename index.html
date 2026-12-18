@@ -1,19 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>PixelDunk — PIXELDUNK v1.0.0</title>
-    <meta name="description" content="Videojuego de baloncesto arcade 5 contra 5, PWA, estética pixel art 16-bit de los años 90." />
-    <meta name="theme-color" content="#1a1a2e" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="PixelDunk" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PixelDunk · Baloncesto pixel art 3 contra 3</title>
+    <meta name="description" content="Partidos de baloncesto pixel art 3 contra 3. Pasa, tira y roba desde el navegador o instalado en tu móvil." />
+    <meta name="theme-color" content="#16284a" />
+    <link rel="canonical" href="https://pixeldunk.netlify.app/" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Poppins:wght@400;600&display=swap" />
+    <meta property="og:title" content="PixelDunk" />
+    <meta property="og:description" content="Baloncesto pixel art 3 contra 3." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://pixeldunk.netlify.app/icons/icon-512.png" />
+    <meta property="og:url" content="https://pixeldunk.netlify.app/" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <main id="app" aria-label="PixelDunk">
+      <div id="game-root"></div>
+      <div id="ui-root" class="ui-layer"></div>
+    </main>
+    <noscript>Necesitas JavaScript para jugar.</noscript>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

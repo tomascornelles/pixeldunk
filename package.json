@@ -1,32 +1,22 @@
 {
   "name": "pixeldunk",
+  "version": "0.9.1",
   "private": true,
-  "version": "1.0.2",
+  "description": "Juego de baloncesto pixel art 3vs3 para móvil y escritorio",
   "type": "module",
   "scripts": {
+    "predev": "node tools/build-team-index.mjs",
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:e2e": "playwright test"
+    "prebuild": "node tools/build-team-index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "dexie": "^3.2.4",
-    "phaser": "^3.80.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "zustand": "^4.5.2"
+    "phaser": "^3.80.1"
   },
   "devDependencies": {
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "fake-indexeddb": "^6.2.9",
-    "jsdom": "^24.1.0",
-    "playwright": "^1.48.2",
-    "typescript": "~5.5.4",
-    "vite": "^5.4.2",
-    "vite-plugin-node-polyfills": "^0.21.0",
-    "vitest": "^2.0.5"
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "sharp": "^0.33.5"
   }
 }

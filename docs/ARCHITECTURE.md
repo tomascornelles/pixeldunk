@@ -1,96 +1,42 @@
-# Arquitectura de PixelDunk
+# Arquitectura
 
-## Visión general
+## Principios
 
-PixelDunk separa estrictamente la **simulación deportiva** de la **interfaz**. El motor es un módulo puro de TypeScript que avanza con un paso temporal fijo de 1/60 s, independientemente de la frecuencia de renderizado. React gestiona menús y HUD; Phaser 3 dibuja la pista, sprites y balón; Zustand mantiene estado de UI; Dexie persiste datos en IndexedDB.
+- Clean architecture: el dominio del juego no depende de Phaser ni del DOM.
+- SOLID: cada módulo tiene una responsabilidad; las reglas se extienden sin tocar el motor.
+- Legible: nombres en inglés en el código, textos de interfaz en español.
 
-```
-Entrada (táctil / teclado / IA)
-          │
-          ▼
-   ┌─────────────┐   comandos   ┌──────────────────┐
-   │  UI (React) │ ───────────► │  Motor (puro)    │
-   │  HUD/menús  │ ◄─────────── │  step(dt) 60 Hz  │
-   └─────────────┘   snapshot   └──────────────────┘
-          │                            │
-          │                            ▼
-   ┌─────────────┐              ┌──────────────────┐
-   │  Zustand    │              │ IA (intenciones) │
-   │  estado UI  │              │ compañeros/rival │
-   └─────────────┘              └──────────────────┘
-          │
-          ▼
-   ┌────────────────────────────────────────────────┐
-   │ Datos (equipos, temporadas) + Dexie/IndexedDB  │
-   └────────────────────────────────────────────────┘
-```
-
-## Tecnologías
-
-| Capa | Tecnología | Justificación |
-|---|---|---|
-| Lenguaje | TypeScript estricto | Contratos seguros entre módulos |
-| Build | Vite | Arranque rápido, PWA y testing integrados |
-| UI | React | Pantallas, HUD, editores |
-| Renderizado | Phaser 3 | Sprites, cámara, animaciones 2D |
-| Estado UI | Zustand | Estado ligero y predecible |
-| Persistencia | Dexie (IndexedDB) | Offline y grandes volúmenes de datos |
-| PWA | plugin Vite compatible | Service worker y manifest |
-| Pruebas | Vitest + Playwright | Unitario e E2E real |
-
-Cualquier modificación del stack debe aprobarse y documentarse en `docs/DECISIONS.md`.
-
-## Estructura de carpetas prevista
+## Capas
 
 ```
 src/
-├── version.ts              # Fuente de verdad de versión
-├── engine/                 # Motor puro (sin React/Phaser)
-│   ├── simulation.ts       # step(dt), estado del partido
-│   ├── physics.ts          # movimiento, colisiones, límites
-│   ├── ball.ts             # balón, trayectoria, altura, rebote
-│   ├── actions.ts          # pase, tiro, mate, robo, tapón...
-│   ├── rules.ts            # marcador, cuartos, faltas, prórroga
-│   └── types.ts            # contratos del motor
-├── ai/                     # IA ofensiva/defensiva y dificultad
-├── data/                   # equipos, jugadores, temporadas, playoffs
-├── game/                   # puente Phaser ↔ motor (render, cámara, sprites)
-├── state/                  # stores de Zustand
-├── ui/                     # pantallas y HUD de React
-├── storage/                # Dexie, migraciones, export/import
-├── audio/                  # música y efectos originales
-└── assets/                 # sprites, iconos, fuentes
+  core/     Dominio puro: versión, tipos, reglas de partido (sin dependencias de navegador).
+  game/     Casos de uso: simulación del partido, IA de jugadores, control del usuario.
+  render/   Adaptadores de Phaser: dibujo de canchas, sprites pixel art, animaciones.
+  ui/       Pantallas HTML: inicio, ajustes, pausa, marcador.
+  pwa/      Service worker, registro y comprobación de actualizaciones.
+public/
+  sw.js           Service worker (network first).
+  manifest.webmanifest
+  icons/
+docs/             Documentación del proyecto.
 ```
 
-## Contratos entre módulos (Fase 0)
+## Dependencias
 
-- `engine/step(dt, commands): MatchState` — avanza la simulación. No depende de frameworks.
-- `ai/decide(state, role, difficulty): Intent[]` — la IA produce intenciones; el motor las ejecuta.
-- `data/Team` y `data/Player` — importados por el motor vía atributos normalizados (1-100).
-- `storage` — expone repositorios; la UI nunca escribe en IndexedDB directamente.
-- `ui` — sólo lee snapshots y envía comandos al motor.
+`ui` y `render` dependen de `game`. `game` depende de `core`. `core` no depende de nadie. Así la simulación se puede probar sin navegador.
 
-Los contratos definitivos se materializan en TypeScript en Fase 1 por el agente `architect`.
+## Estrategia offline
 
-## Flujo de datos
+- `sw.js` intenta siempre red (`cache: "no-store"`), guarda la respuesta en caché y solo sirve caché si no hay conexión.
+- `pwa/register.ts#checkForUpdate` fuerza `registration.update()` y recarga si hay un service worker nuevo esperando.
+- La versión de caché (`CACHE`) debe coincidir con la versión de la app al publicar.
 
-1. La entrada del usuario (táctil/teclado) y las intenciones de IA se convierten en comandos.
-2. El bucle fijo a 60 Hz aplica comandos y actualiza física, balón, posesión y reglas.
-3. Cada frame se publica un snapshot inmutable para la UI y el renderizador.
-4. Phaser interpola posiciones para un render suave; la cámara sigue balón/acción.
-5. Los resultados y estados persistentes se guardan en Dexie.
+## Despliegue
 
-## Persistencia
+Build estático (`dist/`) publicado en Netlify en `pixeldunk.netlify.app`. El manifest y el service worker van en la raíz del dominio.
 
-Dexie con tablas versionadas y migraciones aditivas. Ninguna migración puede destruir partidas o configuraciones guardadas. Ver `docs/DATA_MODEL.md` y `docs/PWA.md`.
+## Decisiones abiertas
 
-## Rendimiento
-
-- Paso fijo desacoplado del render; acumulador con límite para evitar espiral de muerte.
-- Reutilización de objetos en el motor para minimizar GC en móviles.
-- Sprites en atlas y cámara con interpolación suave.
-- Objetivo: 60 fps estables en móviles de gama media.
-
-## Estado de implementación
-
-Arquitectura **definida**, aún **no implementada**. Fase 1 creará el esqueleto real de `src/engine/`.
+- Lógica del partido: modelo de tiempo real con paso fijo (propuesta) frente a reloj de pared.
+- Renderizado: Phaser maneja escena y entradas; la simulación se mantiene fuera de Phaser para poder testearla.

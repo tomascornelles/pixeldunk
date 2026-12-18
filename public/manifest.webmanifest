@@ -1,44 +1,17 @@
 {
   "name": "PixelDunk",
   "short_name": "PixelDunk",
-  "description": "Videojuego de baloncesto arcade 5 contra 5, estética pixel art 16-bit de los años 90. PWA instalable y completamente funcional sin conexión.",
+  "description": "Baloncesto pixel art 3 contra 3",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#1a1a2e",
-  "theme_color": "#0ea5e9",
-  "color_scheme": "dark",
+  "orientation": "portrait",
+  "background_color": "#16284a",
+  "theme_color": "#16284a",
   "lang": "es",
-  "dir": "ltr",
-  "categories": ["games", "sports"],
   "icons": [
-    {
-      "src": "/icon.svg",
-      "sizes": "48x48",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/wide.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Partido 5 contra 5 en pista pixel art"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

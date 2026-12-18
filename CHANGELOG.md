@@ -1,0 +1,121 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.9.1] - 2026-12-18
+
+### Cambiado
+- Camisetas generadas a partir de `tools/templates/player.svg`, la plantilla que has subido. Se rasterizan a PNG de 32 × 32 con `sharp`, que pasa a ser devDependency.
+- Los PNG de camiseta de todos los equipos salen de la misma plantilla. Cambiar la plantilla y regenerar actualiza todos a la vez.
+
+### Eliminado
+- Los equipos de ejemplo "Rojos" y "Azules".
+- Los valores por defecto del partido pasan a Los Angeles Lakers (tú) y Boston Celtics (rival).
+
+## [0.9.0] - 2026-12-18
+
+### Añadido
+- Los 30 equipos de la NBA en `public/assets/teams/`, con su `team.json`, campo y tres equipaciones cada uno.
+- Lista de equipos en `tools/teams.json`. Ahí se cambian nombres y colores, y `node tools/generate-team-assets.mjs` regenera los PNG.
+- Los equipos se eligen en un desplegable, para que quepan los 32.
+
+> Los colores son aproximados y no hay escudos ni logotipos. Los nombres son marcas registradas de la NBA.
+
+## [0.8.0] - 2026-12-18
+
+### Añadido
+- Animación durante la pausa de saque de fondo: el sacador se queda en la línea de fondo, un compañero se sitúa cerca de él, otro en medio campo, y el equipo que defendió vuelve a su zona.
+- Ayuda entre defensores: cada uno se desplaza hacia el portador para apoyar a su compañero.
+- Separación entre defensores: no se bloquean ni ocupan el mismo sitio.
+
+## [0.7.1] - 2026-12-18
+
+### Corregido
+- El jugador que controlas ya no avanza solo con el balón. Antes se acercaba al aro mientras decidías, lo que hacía que los tiros de fuera de la línea de triple salieran de dentro.
+- Al empezar a tirar, el jugador se queda quieto.
+- Tras canasta hay una pausa de 1 s con un "+2" o "+3" sobre el aro. Nadie se mueve ni decide durante esa pausa.
+- Saque de fondo desde la línea de fondo, detrás del aro encajado. El sacador no se mueve hasta soltar el balón.
+- Defensa por carriles: el 1 cubre por la izquierda, el 2 en el centro y el 3 por la derecha. Ya no se amontonan en el centro.
+
+### Cambiado
+- El botón de volver al inicio está dentro del menú de pausa. Ya no aparece en la barra superior.
+
+## [0.7.0] - 2026-12-18
+
+### Añadido
+- Saque inicial con barra y flecha: la flecha va de izquierda a derecha en bucle. Un toque con la flecha en la zona verde central da el balón a tu equipo; si no, se lo queda el rival.
+- Dos jugadores centrales (uno por equipo) rodean el balón al empezar.
+- Selección previa de equipo y equipación para tu equipo y para el rival. Las equipaciones son association, icon o statement.
+- Lista de equipos leída de `public/assets/teams/`. Cada equipo tiene un `team.json` con su nombre.
+- Script `tools/build-team-index.mjs`, que se ejecuta antes de dev y de build y genera `index.json`.
+
+### Cambiado
+- La barra de tiro usa una flecha en forma de triángulo.
+- Ya no hay equipo local fijo: eliges tu equipo y el rival.
+- El campo que se muestra es el del equipo elegido por ti.
+
+
+## [0.7.0] - 2026-12-18
+
+### Añadido
+- Saque inicial con barra y flecha: la flecha va de izquierda a derecha en bucle. Un toque con la flecha en la zona verde central da el balón a tu equipo; si no, se lo queda el rival.
+- Dos jugadores centrales (uno por equipo) rodean el balón al empezar.
+- Selección previa de equipo y equipación para tu equipo y para el rival. Las equipaciones son association, icon o statement.
+- Lista de equipos leída de la carpeta `public/assets/teams/`. Cada equipo tiene un `team.json` con su nombre.
+- Script `tools/build-team-index.mjs`, que se ejecuta antes de dev y de build y genera `index.json`.
+
+### Cambiado
+- La barra de tiro usa una flecha en forma de triángulo.
+- Ya no se decide por equipo local fijo: tú eliges tu equipo y el rival.
+- El campo que se muestra es el del equipo elegido por ti.
+
+## [0.6.1] - 2026-12-18
+
+### Añadido
+- Logo del juego en la pantalla de inicio (`public/assets/logo.png`).
+- Icono de la app: 512, 192 y 180 px para PWA e iOS, y 32 px para favicon.
+
+### Cambiado
+- Manifest y color de tema (#16284a) a juego con el icono.
+
+## [0.6.0] - 2026-12-18
+
+### Añadido
+- Jugadores como camisetas (PNG) con su número, dibujado por el juego en el centro.
+- El balón va en el centro de la camiseta del portador.
+- Carpeta `public/assets/teams/` con un subdirectorio por equipo: `court.png`, `association.png`, `icon.png`, `statement.png`.
+- El local juega con `association`. El visitante elige `icon` o `statement` en la configuración.
+- Generador de placeholders: `tools/generate-team-assets.mjs`. El color exterior del campo se configura ahí.
+
+### Eliminado
+- Sprites antiguos del campo y de los jugadores (`court.svg`, `player-*.svg`).
+
+## [0.5.1] - 2026-12-18
+
+### Cambiado
+- Rebote: el balón cae suelto y lo coge el primer jugador que llega a su alcance.
+- Zona verde: 25 % bajo el aro, 0 % desde medio campo. Amarilla como margen fijo.
+
+## [0.5.0] - 2026-12-18
+
+### Añadido
+- Tecla Esc para pausar, sprites SVG, línea de triple de referencia, saque inicial, saque de fondo y lucha por el rebote.
+
+## [0.4.0] - 2026-12-18
+
+### Añadido
+- Configuración del partido (minutos, cuartos, prórroga), descanso entre cuartos, triple de 3 puntos, defensa en dos fases, robo de la IA.
+
+## [0.3.0] - 2026-12-18
+
+### Corregido
+- El equipo visitante no atacaba.
+
+## [0.2.0] - 2026-12-18
+
+### Añadido
+- Partido 3 contra 3 con controles táctiles, barra de tiro, marcador, reloj y pausa.
+
+## [0.1.0] - 2026-12-18
+
+### Añadido
+- Estructura del proyecto, pantalla de inicio, PWA instalable y documentación inicial.
