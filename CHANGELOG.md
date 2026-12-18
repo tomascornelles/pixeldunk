@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.16.1] - 2026-12-18
+
+### Corregido
+- La versión mostrada ahora se toma de `package.json`, evitando que quede desactualizada respecto a la versión publicada.
+- Se renueva la caché PWA para forzar la actualización de instalaciones existentes.
+
 ## [0.16.0] - 2026-12-18
 
 ### Cambiado
