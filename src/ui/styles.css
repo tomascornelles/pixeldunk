@@ -80,19 +80,61 @@ body {
 }
 .hud .btn { min-width: 56px; min-height: 56px; font-size: 22px; padding: 0 14px; }
 
-.scoreboard {
-  display: flex;
+.stadium-board {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 66px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  padding: 6px 18px;
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 22px;
-  box-shadow: 0 4px 0 var(--tertiary);
+  padding: 6px 10px;
+  border: 3px solid #46515d;
+  border-radius: 12px;
+  background: #18222c;
+  color: #f8fafc;
+  box-shadow: 0 5px 0 #101820, inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-.home-score { color: var(--primary); }
-.away-score { color: var(--secondary); }
-.clock { margin-left: 6px; font-size: 16px; color: var(--muted); }
+.board-team { display: grid; min-width: 0; justify-items: center; gap: 0; }
+.board-team-name {
+  width: 100%;
+  overflow: hidden;
+  color: #d7dee5;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.board-score {
+  font-family: "Titan One", sans-serif;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 0 12px currentColor;
+}
+.home-score { color: #ffe66d; }
+.away-score { color: #ffe66d; }
+.board-clock {
+  display: grid;
+  min-width: 58px;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 0 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+.clock {
+  color: #ff7777;
+  font-family: "Titan One", sans-serif;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 107, 107, 0.6);
+}
+.period { color: #cbd5df; font-size: 9px; font-weight: 700; line-height: 1.1; }
 
 .overlay {
   position: absolute;

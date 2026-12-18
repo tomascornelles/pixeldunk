@@ -8,16 +8,24 @@ export function mountGame(
   root: HTMLElement,
   canvasHost: HTMLElement,
   config: MatchConfig,
+  teamNames: { readonly home: string; readonly away: string },
   onExit: () => void,
 ): () => void {
   root.innerHTML = `
     <header class="hud">
-      <div class="scoreboard" role="status" aria-label="Marcador">
-        <span class="home-score" data-field="home">0</span>
-        <span aria-hidden="true">–</span>
-        <span class="away-score" data-field="away">0</span>
-        <span class="clock" data-field="clock">0:00</span>
-        <span class="period" data-field="period">P1</span>
+      <div class="stadium-board" role="status" aria-label="Marcador">
+        <div class="board-team board-home">
+          <span class="board-team-name" title="${teamNames.home}">${teamNames.home}</span>
+          <span class="home-score board-score" data-field="home">0</span>
+        </div>
+        <div class="board-clock">
+          <span class="clock" data-field="clock">0:00</span>
+          <span class="period" data-field="period">P1</span>
+        </div>
+        <div class="board-team board-away">
+          <span class="board-team-name" title="${teamNames.away}">${teamNames.away}</span>
+          <span class="away-score board-score" data-field="away">0</span>
+        </div>
       </div>
       <button type="button" class="btn btn-secondary" data-action="pause" aria-label="Pausa">❚❚</button>
     </header>

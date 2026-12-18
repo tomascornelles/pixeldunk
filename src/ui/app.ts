@@ -198,5 +198,7 @@ function kitChip(teamId: string, kit: Kit, selected: boolean, option: string): s
 
 function showGame(root: HTMLElement, canvasHost: HTMLElement): void {
   root.onclick = null;
-  mountGame(root, canvasHost, config, () => showHome(root, canvasHost));
+  const homeName = teams.find((team) => team.id === config.homeTeamId)?.name ?? "Local";
+  const awayName = teams.find((team) => team.id === config.awayTeamId)?.name ?? "Visitante";
+  mountGame(root, canvasHost, config, { home: homeName, away: awayName }, () => showHome(root, canvasHost));
 }

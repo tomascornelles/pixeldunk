@@ -79,7 +79,12 @@ function resetPositions(state: MatchState, tipoff: boolean): void {
   state.nextPossession = opponentOf(state.nextPossession);
 }
 
-export function stepMatch(state: MatchState, dt: number, rng: () => number): void {
+export function stepMatch(
+  state: MatchState,
+  dt: number,
+  rng: () => number,
+  stationaryPlayerId: number | null = null,
+): void {
   if (state.ball.lock > 0) state.ball.lock = Math.max(0, state.ball.lock - dt);
   if (state.phase === "playing") {
     state.clockSeconds = Math.max(0, state.clockSeconds - dt);
@@ -91,7 +96,7 @@ export function stepMatch(state: MatchState, dt: number, rng: () => number): voi
         decideAiOffense(state, rng);
         aiSteal(state, dt, rng);
       }
-      updatePlayers(state, dt);
+      updatePlayers(state, dt, stationaryPlayerId);
     }
   }
   updateBall(state, dt);

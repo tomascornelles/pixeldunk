@@ -170,3 +170,8 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: cada nuevo inicio de configuración elige dos equipos distintos al azar; el usuario puede cambiarlos en una modal con cuadrícula de camisetas icon y nombres.
 - Decisión: el portador avanza hacia la canasta y se detiene durante el tiro.
 - Corrección: el movimiento llega a las posiciones sin sobrepasarlas; los pases buscan al compañero libre más cercano y la IA evita devolver inmediatamente el balón al pasador.
+
+## Actualización 0.11.0
+
+- Decisión: el portador queda inmóvil desde que empieza la carga del tiro hasta que termina el lanzamiento.
+- Decisión: el HUD usa un marcador estilo estadio con nombres de los equipos, puntuaciones iluminadas, reloj central y periodo.

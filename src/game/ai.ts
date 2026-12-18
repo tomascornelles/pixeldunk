@@ -18,10 +18,11 @@ const DEFENDER_SPACING = 34;
 const SEPARATION_WEIGHT = 1.2;
 
 /** Mueve a todos los jugadores según su papel. */
-export function updatePlayers(state: MatchState, dt: number): void {
+export function updatePlayers(state: MatchState, dt: number, stationaryPlayerId: number | null = null): void {
   const step = RULES.playerSpeed * dt;
   const possession = possessionTeam(state);
   for (const p of state.players) {
+    if (p.id === stationaryPlayerId) continue;
     if (p.id === state.ball.inboundFrom) continue;
     p.spotTimer = Math.max(0, p.spotTimer - dt);
     if (state.ball.lock > 0) {

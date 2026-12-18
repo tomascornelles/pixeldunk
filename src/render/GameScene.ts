@@ -86,7 +86,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (!this.paused) stepMatch(this.state, delta / 1000, Math.random);
+    if (!this.paused) {
+      const chargingShot = this.gesture.chargeAt(this.time.now) !== null
+        && holderTeam(this.state) === this.state.userTeam;
+      const stationaryPlayerId = chargingShot ? this.state.ball.holder : null;
+      stepMatch(this.state, delta / 1000, Math.random, stationaryPlayerId);
+    }
     this.celebrateScore();
     this.draw();
     this.hooks.onFrame({

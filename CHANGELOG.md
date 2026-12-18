@@ -1,6 +1,14 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.11.0] - 2026-12-18
+
+### Añadido
+- Marcador estilo estadio, con nombres de equipo, puntuación destacada, reloj central y periodo.
+
+### Corregido
+- El portador se detiene al empezar a cargar un tiro y permanece quieto durante el lanzamiento.
+
 ## [0.10.0] - 2026-12-18
 
 ### Añadido

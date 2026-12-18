@@ -50,3 +50,7 @@ Completadas 0.3.0 y 0.4.0 (cuartos, prórroga, triple). Pendiente: calibración 
 ## Estado tras 0.10.0
 
 Saque inicial con flecha y selección de equipo y equipación antes de cada partido. Al entrar en la configuración aparecen dos equipos NBA distintos elegidos al azar; se pueden cambiar desde una modal con una cuadrícula de camisetas icon y nombres. El portador avanza hacia la canasta y se detiene al tirar. La IA elige al compañero libre más cercano y evita devolver enseguida el balón al pasador.
+
+## Estado tras 0.11.0
+
+Al empezar a cargar un tiro, el portador se detiene y permanece quieto durante el lanzamiento. El marcador muestra los equipos, la puntuación, el reloj y el periodo en un panel estilo estadio.
