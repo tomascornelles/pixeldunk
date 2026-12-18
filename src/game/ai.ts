@@ -34,7 +34,11 @@ export function resolveAiTurn(
   userActorId: number | null = null,
 ): void {
   const holderId = state.ball.holder;
-  if (holderId === null || state.ball.flight || state.phase !== "playing") return;
+  if (state.ball.flight || state.phase !== "playing") return;
+  if (holderId === null) {
+    moveClosestPlayerTowardBall(state, opponentOf(state.userTeam));
+    return;
+  }
   const holder = state.players[holderId];
 
   if (holder.team === state.userTeam) {
@@ -70,6 +74,31 @@ export function resolveAiTurn(
   }
 
   moveFormation(state, holder, new Set([userActorId, holder.id, receiverId]));
+}
+
+/** Mueve al jugador propio más cercano una casilla hacia el balón suelto y lo recoge al llegar. */
+export function moveClosestPlayerTowardBall(state: MatchState, team: TeamId): boolean {
+  if (state.ball.holder !== null || state.ball.flight || state.phase !== "playing") return false;
+  const player = nearestByCell(playersOf(state, team), cellAt(state.ball.pos));
+  if (!player) return false;
+
+  const target = cellAt(state.ball.pos);
+  if (cellDistance(cellAt(player.pos), target) === 0) {
+    collectLooseBall(state, player);
+    return true;
+  }
+
+  if (!moveOneStepToward(state, player, target)) return false;
+  if (cellDistance(cellAt(player.pos), target) === 0) collectLooseBall(state, player);
+  return true;
+}
+
+function collectLooseBall(state: MatchState, player: Player): void {
+  state.ball.holder = player.id;
+  state.ball.pos = { ...player.pos };
+  state.ball.lastPasser = null;
+  setPossession(state, player.team);
+  state.decisionSeconds = RULES.decisionSeconds;
 }
 
 /** Si falla un robo, la ofensiva avanza una casilla y el resto acompaña, salvo el defensor que falló. */

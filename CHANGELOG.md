@@ -1,6 +1,14 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.14.0] - 2026-12-18
+
+### Añadido
+- Tras un tiro fallado, el balón queda suelto en una casilla libre cerca del aro y desviada según el ángulo del tiro.
+- El usuario y la IA compiten por el rebote por turnos: cada lado mueve a su jugador más cercano una casilla hacia el balón; el primero en llegar lo recoge.
+- El reloj de posesión se pausa mientras el balón está suelto y se reinicia al recogerlo.
+- La barra de tiro se dibuja debajo del jugador en la mitad superior para evitar que la tape el marcador.
+
 ## [0.13.0] - 2026-12-18
 
 ### Añadido

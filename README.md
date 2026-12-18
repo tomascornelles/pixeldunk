@@ -2,7 +2,7 @@
 
 Juego de baloncesto pixel art, pensado principalmente para móvil. Partidos 3 contra 3 vistos desde arriba, con canastas arriba y abajo de la pantalla.
 
-**Versión actual:** 0.13.0 (ver [CHANGELOG.md](CHANGELOG.md))
+**Versión actual:** 0.14.0 (ver [CHANGELOG.md](CHANGELOG.md))
 **Web:** https://pixeldunk.netlify.app
 
 ## Cómo se juega (objetivo de diseño)
@@ -11,6 +11,7 @@ Juego de baloncesto pixel art, pensado principalmente para móvil. Partidos 3 co
 - **Tocar compañero:** pase. **Tocar al portador rival junto a él:** intento de robo.
 - **Toque largo:** tira. La precisión de la barra determina la zona del tiro.
 - Turnos de 5 s; 24 s por posesión. Los demás jugadores se recolocan tras cada acción.
+- Tras un tiro fallado, el balón queda suelto; desliza para que tu jugador más cercano dispute el rebote.
 - Tú controlas un equipo; la IA responde con un movimiento táctico.
 - Al entrar en la configuración aparecen dos equipos aleatorios, que puedes cambiar desde la cuadrícula de camisetas.
 - Duración configurable: 1, 2, 5 o 12 minutos por cuarto; partidos de 2 o 4 cuartos y prórroga opcional.

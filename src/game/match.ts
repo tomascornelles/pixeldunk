@@ -164,15 +164,35 @@ function land(state: MatchState, flight: BallFlight): void {
       inbound(state, opponentOf(flight.team), flight.target);
       return;
     }
-    const rebounder = nearestPlayer(state.players, flight.target);
-    if (!rebounder) return;
-    state.ball.holder = rebounder.id;
-    state.ball.pos = { ...rebounder.pos };
+    state.ball.holder = null;
+    state.ball.pos = reboundSpot(state, flight);
     state.ball.lastPasser = null;
-    setPossession(state, rebounder.team);
+    state.possessionTeam = null;
     return;
   }
 
+}
+
+/** Rebote desviado desde el aro hacia una casilla libre cercana, siguiendo el ángulo del tiro. */
+function reboundSpot(state: MatchState, flight: BallFlight): Vec2 {
+  const basket = flight.target;
+  const dx = flight.from.x - basket.x;
+  const dy = flight.from.y - basket.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const outward = { x: dx / length, y: dy / length };
+  const side = flight.from.x < basket.x ? 1 : flight.from.x > basket.x ? -1 : flight.team === "home" ? 1 : -1;
+  const ideal = {
+    x: basket.x + outward.x * 42 - outward.y * 20 * side,
+    y: basket.y + outward.y * 42 + outward.x * 20 * side,
+  };
+  const cells = Array.from({ length: GRID.rows }, (_, row) =>
+    Array.from({ length: GRID.columns }, (_, col) => cellCenter({ col, row })),
+  ).flat();
+  const available = cells.filter((cell) =>
+    state.players.every((player) => cellDistance(cellAt(player.pos), cellAt(cell)) > 0),
+  );
+  const options = available.length > 0 ? available : cells;
+  return { ...options.sort((a, b) => dist(a, ideal) - dist(b, ideal))[0] };
 }
 
 /** La posesión de 24 s vence y el otro equipo recibe el balón desde esa casilla. */

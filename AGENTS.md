@@ -191,3 +191,9 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Jugadores: transición `easeOutCubic` de 200 ms entre casillas con un salto sutil de 3 px.
 - Balón: arco parabólico con escala y sombra en pases y tiros; transición suave de 160 ms en cambios de portador sin vuelo (robos, rebotes, saque de fondo o expiración de posesión).
 - En cambio de cuarto o reinicio se hace `snap` inmediato a las posiciones iniciales.
+
+## Actualización 0.14.0
+
+- Decisión: un tiro fallado deja el balón suelto en una casilla libre cercana al aro, desviada según el ángulo del tiro.
+- Decisión: en cada turno, el usuario y la IA mueven una casilla a su jugador más cercano hacia el balón; quien entra en su casilla lo recoge.
+- El reloj de posesión queda pausado durante el balón suelto y vuelve a 24 s cuando se recoge.

@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { RULES, TIPOFF } from "../core/constants";
+import { COURT, RULES, TIPOFF } from "../core/constants";
 import { cellAt, isAdjacent, sign } from "../core/grid";
 import { dist } from "../core/geometry";
 import { passTo, resolveTipOff, startShot, stealBall } from "../game/actions";
@@ -7,7 +7,7 @@ import { continueToNextPeriod, createMatch, stepMatch } from "../game/match";
 import type { MatchConfig, MatchState, Phase, Player } from "../game/model";
 import { attackBasket, holderTeam, nearestPlayer, playersOf } from "../game/queries";
 import { zoneBands, type ZoneBands } from "../game/shot";
-import { moveFormation } from "../game/ai";
+import { moveClosestPlayerTowardBall, moveFormation } from "../game/ai";
 import { completeFailedSteal, completeUserAction, movePlayerOneCell } from "../game/turns";
 import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
 import { drawReferenceLines } from "./court";
@@ -23,6 +23,7 @@ export interface MatchView {
   readonly decisionClock: number;
   readonly userHasBall: boolean;
   readonly ballInFlight: boolean;
+  readonly looseBall: boolean;
   readonly period: number;
   readonly overtime: boolean;
   readonly phase: Phase;
@@ -138,6 +139,7 @@ export class GameScene extends Phaser.Scene {
       decisionClock: this.state.decisionSeconds,
       userHasBall: this.state.possessionTeam === this.state.userTeam,
       ballInFlight: this.state.ball.flight !== null,
+      looseBall: this.state.ball.holder === null && this.state.ball.flight === null && this.state.phase === "playing",
       period: this.state.period,
       overtime: this.state.period > this.config.quarters,
       phase: this.state.phase,
@@ -233,7 +235,13 @@ export class GameScene extends Phaser.Scene {
 
   private handleMove(direction: { x: number; y: number }): void {
     const holderId = this.state.ball.holder;
-    if (holderId === null) return;
+    if (holderId === null) {
+      if (this.state.ball.flight) return;
+      if (moveClosestPlayerTowardBall(this.state, this.state.userTeam)) {
+        completeUserAction(this.state, Math.random, null);
+      }
+      return;
+    }
     const holder = this.state.players[holderId];
     const actor = holder.team === this.state.userTeam
       ? holder
@@ -305,7 +313,9 @@ export class GameScene extends Phaser.Scene {
     const charge = this.gesture.chargeAt(this.time.now);
     if (charge !== null && this.state.phase === "playing" && holder && holderPos && holder.team === this.state.userTeam) {
       const bands = zoneBands(dist(holder.pos, attackBasket(holder.team)));
-      drawChargeBar(g, { x: holderPos.x - 30, y: holderPos.y - 34 }, charge, bands);
+      const barX = Math.max(4, Math.min(COURT.width - 64, holderPos.x - 30));
+      const barY = holderPos.y < COURT.height / 2 ? holderPos.y + 24 : holderPos.y - 34;
+      drawChargeBar(g, { x: barX, y: barY }, charge, bands);
     }
   }
 }

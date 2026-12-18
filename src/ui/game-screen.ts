@@ -90,6 +90,8 @@ export function mountGame(
       ? "Toca dentro de la zona"
       : view.ballInFlight
         ? "Balón en vuelo"
+      : view.looseBall
+        ? "Desliza: corre al rebote"
       : view.userHasBall
         ? "Desliza 1 casilla · Toca compañero: pase · Mantén: tiro"
         : "Desliza 1 casilla · Toca rival adyacente: robo";

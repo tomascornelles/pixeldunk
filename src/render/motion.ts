@@ -151,6 +151,9 @@ export class MatchAnimator {
       this.updateBallFlight(flight);
       return;
     }
+    const missedShot = this.activeFlight?.kind === "shot" && !this.activeFlight.made
+      ? this.activeFlight
+      : null;
     this.activeFlight = null;
 
     const holderId = state.ball.holder;
@@ -192,7 +195,18 @@ export class MatchAnimator {
     }
 
     this.lastHolderId = null;
-    this.ballTransfer = null;
+    if (missedShot) {
+      this.ballTransfer = {
+        from: { ...missedShot.target },
+        startHeight: 0,
+        elapsed: 0,
+        duration: MOTION.ballTransferSeconds,
+      };
+    }
+    if (this.ballTransfer) {
+      this.updateBallTransfer(this.ballTransfer, state.ball.pos, 0, dt);
+      return;
+    }
     this.ballState = {
       groundPos: { ...state.ball.pos },
       pos: { ...state.ball.pos },
