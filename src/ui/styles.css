@@ -153,16 +153,55 @@ input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--primary)
 .side-label { margin: 0; font-family: "Titan One", sans-serif; color: var(--muted); }
 .team-chip { font-family: Poppins, sans-serif; font-size: 16px; font-weight: 600; }
 .empty { font-size: 48px; margin: 0; }
-.team-select {
-  min-height: 48px;
+.team-picker {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   max-width: 100%;
   padding: 0 12px;
   border: 4px solid var(--secondary);
-  border-radius: 999px;
+  border-radius: 18px;
   background: var(--surface);
   color: var(--ink);
   font-family: Poppins, sans-serif;
   font-size: 16px;
   font-weight: 600;
+  cursor: pointer;
 }
-.team-select:focus-visible { outline: 4px solid var(--info); outline-offset: 3px; }
+.team-picker img, .team-option img { object-fit: contain; image-rendering: pixelated; }
+.team-picker:focus-visible, .team-option:focus-visible { outline: 4px solid var(--info); outline-offset: 3px; }
+.team-dialog {
+  width: min(94vw, 680px);
+  max-height: min(82dvh, 720px);
+  padding: 20px;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.team-dialog::backdrop { background: rgba(31, 41, 55, 0.68); }
+.team-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.team-dialog-head h2 { margin: 0; font-family: "Titan One", sans-serif; font-size: 24px; }
+.team-dialog-close { min-width: 48px; min-height: 48px; padding: 0; font-size: 24px; }
+.team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: calc(min(82dvh, 720px) - 110px); overflow-y: auto; }
+.team-option {
+  display: flex;
+  min-height: 82px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 2px solid var(--secondary);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 12px/1.2 Poppins, sans-serif;
+  cursor: pointer;
+}
+.team-option[aria-pressed="true"] { background: var(--tertiary); }
+.team-option:disabled { opacity: 0.35; cursor: not-allowed; }
+.team-option span { overflow-wrap: anywhere; text-align: center; }
+@media (min-width: 560px) { .team-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

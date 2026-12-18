@@ -61,7 +61,6 @@ export const TIPOFF = { from: 0.4, to: 0.6, cycleMs: 1200 } as const;
 export const AI = {
   avoidRadius: 36,
   avoidWeight: 1.5,
-  stopDistance: 90,
   shootRange: 200,
   shootAfter: 1.2,
   passAfter: 1.0,

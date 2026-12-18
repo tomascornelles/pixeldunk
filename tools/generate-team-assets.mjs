@@ -31,9 +31,9 @@ const STRIPPED = TEMPLATE.replace(/<style>[\s\S]*?<\/style>/, "");
 
 /** Cada equipación define qué color va en cada ranura de la plantilla. */
 const KITS = {
-  association: (team, accent) => ({ body: accent ?? WHITE, team, dark: BLACK }),
-  icon: (team, accent) => ({ body: team, team: accent ?? WHITE, dark: BLACK }),
-  statement: (team, accent) => ({ body: BLACK, team, dark: accent ?? WHITE }),
+  association: (team, accent) => ({ body: WHITE, team, dark: accent ?? BLACK }),
+  icon: (team, accent) => ({ body: team, team: accent ?? WHITE, dark: accent ? WHITE : BLACK }),
+  statement: (team, accent) => ({ body: accent ?? BLACK, team, dark: WHITE }),
 };
 
 function kitSvg({ body, team, dark }) {

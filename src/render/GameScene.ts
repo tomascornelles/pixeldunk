@@ -71,13 +71,16 @@ export class GameScene extends Phaser.Scene {
     const isHome = p.team === "home";
     const teamId = isHome ? this.config.homeTeamId : this.config.awayTeamId;
     const kit = isHome ? this.config.homeKit : this.config.awayKit;
+    const numberColor = isHome && kit === "association"
+      ? teamId === "nba-los-angeles-lakers" ? "#552583" : "#1f2937"
+      : "#ffffff";
     this.shirts.set(p.id, this.add.image(p.pos.x, p.pos.y, kitKey(teamId, kit)));
     this.numbers.set(
       p.id,
       this.add.text(p.pos.x, p.pos.y, String(p.number), {
         fontFamily: '"Titan One", sans-serif',
         fontSize: "10px",
-        color: isHome && kit === "association" ? "#1f2937" : "#ffffff",
+        color: numberColor,
       }).setOrigin(0.5, 0.5),
     );
   }

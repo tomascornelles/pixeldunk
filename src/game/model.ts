@@ -39,6 +39,8 @@ export interface Ball {
   flight: BallFlight | null;
   heldFor: number;
   lastHolder: number | null;
+  /** Último pasador: evita que la IA devuelva el balón en bucles inmediatos. */
+  lastPasser: number | null;
   /** Segundos en los que la IA no decide (tras un saque de fondo). */
   lock: number;
   /** Jugador que saca de fondo y todavía no ha soltado el balón. */

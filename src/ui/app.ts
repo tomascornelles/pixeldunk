@@ -10,8 +10,8 @@ let config: MatchConfig = {
   quarterSeconds: DEFAULT_MATCH.quarterMinutes * 60,
   quarters: DEFAULT_MATCH.quarters,
   overtime: DEFAULT_MATCH.overtime,
-  homeTeamId: "nba-los-angeles-lakers",
-  awayTeamId: "nba-boston-celtics",
+  homeTeamId: "",
+  awayTeamId: "",
   homeKit: "association",
   awayKit: "icon",
 };
@@ -34,7 +34,7 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
     </section>`;
 
   root.querySelector<HTMLButtonElement>('[data-action="play"]')?.addEventListener("click", () => {
-    showSetup(root, canvasHost);
+    showSetup(root, canvasHost, true);
   });
 
   root.querySelector<HTMLButtonElement>('[data-action="update"]')?.addEventListener("click", async () => {
@@ -43,7 +43,7 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
   });
 }
 
-function showSetup(root: HTMLElement, canvasHost: HTMLElement): void {
+function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = false): void {
   if (teams.length === 0) {
     root.innerHTML = `
       <section class="setup">
@@ -54,6 +54,15 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       if ((event.target as HTMLElement).closest('[data-action="back"]')) showHome(root, canvasHost);
     };
     return;
+  }
+
+  if (randomizeTeams) {
+    const shuffled = [...teams];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    config = { ...config, homeTeamId: shuffled[0].id, awayTeamId: shuffled[1]?.id ?? shuffled[0].id };
   }
 
   const minutes = config.quarterSeconds / 60;
@@ -78,46 +87,96 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement): void {
         <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">⌂</button>
         <button type="button" class="btn" data-action="start" aria-label="Empezar partido">▶</button>
       </div>
+      <dialog class="team-dialog" aria-labelledby="team-dialog-title">
+        <div class="team-dialog-head">
+          <h2 id="team-dialog-title">Elige un equipo</h2>
+          <button type="button" class="btn btn-ghost team-dialog-close" data-action="close-team" aria-label="Cerrar">×</button>
+        </div>
+        <div class="team-grid">
+          ${teams.map((team) => teamOption(team, config.homeTeamId, config.awayTeamId)).join("")}
+        </div>
+      </dialog>
     </section>`;
 
   root.onclick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
+    const actionEl = target.closest<HTMLElement>("[data-action]");
+    const action = actionEl?.dataset.action;
+    if (action === "choose-team") {
+      const side = actionEl?.dataset.side ?? "home";
+      const title = root.querySelector<HTMLElement>("#team-dialog-title");
+      if (title) title.textContent = side === "home" ? "Elige tu equipo" : "Elige al rival";
+      const dialog = root.querySelector<HTMLDialogElement>(".team-dialog");
+      if (dialog) {
+        dialog.dataset.side = side;
+        dialog.showModal();
+      }
+      return;
+    }
+    if (action === "close-team") {
+      root.querySelector<HTMLDialogElement>(".team-dialog")?.close();
+      return;
+    }
+    if (action === "select-team") {
+      const dialog = root.querySelector<HTMLDialogElement>(".team-dialog");
+      const side = dialog?.dataset.side === "away" ? "away" : "home";
+      selectTeam(side, actionEl?.dataset.value ?? "");
+      dialog?.close();
+      showSetup(root, canvasHost);
+      return;
+    }
+
     const optionEl = target.closest<HTMLElement>("button[data-option]");
     if (optionEl) {
       applyOption(optionEl.dataset.option ?? "", optionEl.dataset.value ?? "");
       showSetup(root, canvasHost);
       return;
     }
-    const action = target.closest<HTMLElement>("[data-action]")?.dataset.action;
     if (action === "start") showGame(root, canvasHost);
     if (action === "back") showHome(root, canvasHost);
   };
-
-  root.querySelectorAll<HTMLSelectElement>("select[data-option]").forEach((select) => {
-    select.addEventListener("change", () => {
-      applyOption(select.dataset.option ?? "", select.value);
-      showSetup(root, canvasHost);
-    });
-  });
 
   root.querySelector<HTMLInputElement>('[data-field="overtime"]')?.addEventListener("change", (event) => {
     config = { ...config, overtime: (event.target as HTMLInputElement).checked };
   });
 }
 
-/** Bloque de un lado del partido: equipo (desplegable) y equipación. */
+/** Bloque de un lado del partido: acceso a la selección de equipo y equipación. */
 function sideBlock(label: string, teamOption: string, kitOption: string, teamId: string, kit: Kit): string {
-  const options = teams
-    .map((t) => `<option value="${t.id}" ${t.id === teamId ? "selected" : ""}>${t.name}</option>`)
-    .join("");
+  const team = teams.find((candidate) => candidate.id === teamId) ?? teams[0];
   return `
     <div class="side" aria-label="${label}">
       <p class="side-label">${label}</p>
-      <select class="team-select" data-option="${teamOption}" aria-label="Equipo ${label.toLowerCase()}">${options}</select>
+      <button type="button" class="team-picker" data-action="choose-team" data-side="${teamOption === "homeTeam" ? "home" : "away"}" aria-label="Cambiar equipo ${label.toLowerCase()}">
+        <img src="assets/teams/${team.id}/icon.png" alt="" width="32" height="32" />
+        <span>${team.name}</span>
+        <span aria-hidden="true">⌄</span>
+      </button>
       <div class="option-row" role="group" aria-label="Equipación">
         ${KITS.map((k) => kitChip(teamId, k, k === kit, kitOption)).join("")}
       </div>
     </div>`;
+}
+
+function teamOption(team: TeamInfo, homeId: string, awayId: string): string {
+  const isSelected = team.id === homeId || team.id === awayId;
+  return `
+    <button type="button" class="team-option" data-action="select-team" data-value="${team.id}" aria-pressed="${isSelected}">
+      <img src="assets/teams/${team.id}/icon.png" alt="" width="32" height="32" />
+      <span>${team.name}</span>
+    </button>`;
+}
+
+function selectTeam(side: "home" | "away", teamId: string): void {
+  if (side === "home") {
+    config = teamId === config.awayTeamId
+      ? { ...config, homeTeamId: teamId, awayTeamId: config.homeTeamId }
+      : { ...config, homeTeamId: teamId };
+  } else {
+    config = teamId === config.homeTeamId
+      ? { ...config, awayTeamId: teamId, homeTeamId: config.awayTeamId }
+      : { ...config, awayTeamId: teamId };
+  }
 }
 
 function applyOption(option: string, value: string): void {

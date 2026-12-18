@@ -2,7 +2,7 @@
 
 ## Descripción
 
-PixelDunk es un juego de baloncesto en pixel art para móvil y escritorio. Partidos 3 contra 3 vistos desde arriba, con las canastas arriba y abajo de la pantalla. El jugador controla un equipo con toques; sus compañeros y los rivales se mueven solos.
+PixelDunk es un juego de baloncesto en pixel art para móvil y escritorio. Partidos 3 contra 3 vistos desde arriba, con las canastas arriba y abajo de la pantalla. El jugador controla un equipo con toques; el portador avanza hacia la canasta y se detiene al tirar, mientras sus compañeros y los rivales se colocan solos.
 
 ## Público
 
@@ -47,10 +47,6 @@ Faltas, reglas de 24 segundos, saques tras canasta, estadísticas, cuentas de us
 
 Completadas 0.3.0 y 0.4.0 (cuartos, prórroga, triple). Pendiente: calibración de probabilidades y dificultad (0.5.0).
 
-## Estado tras 0.7.0
+## Estado tras 0.10.0
 
-Saque inicial con flecha y selección de equipo y equipación antes de cada partido.
-
-## Estado tras 0.7.0
-
-Saque inicial con flecha y selección de equipo y equipación antes de cada partido.
+Saque inicial con flecha y selección de equipo y equipación antes de cada partido. Al entrar en la configuración aparecen dos equipos NBA distintos elegidos al azar; se pueden cambiar desde una modal con una cuadrícula de camisetas icon y nombres. El portador avanza hacia la canasta y se detiene al tirar. La IA elige al compañero libre más cercano y evita devolver enseguida el balón al pasador.

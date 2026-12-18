@@ -1,5 +1,5 @@
 import { AI, COURT, DEFENSE, PLAY_AREA, RULES } from "../core/constants";
-import { clamp, dist, lerp, normalize, sub, type Vec2 } from "../core/geometry";
+import { clamp, dist, lerp, moveToward, normalize, sub, type Vec2 } from "../core/geometry";
 import type { MatchState, Player, TeamId } from "./model";
 import { attackBasket, opponentOf, playersOf } from "./queries";
 
@@ -24,9 +24,12 @@ export function updatePlayers(state: MatchState, dt: number): void {
   for (const p of state.players) {
     if (p.id === state.ball.inboundFrom) continue;
     p.spotTimer = Math.max(0, p.spotTimer - dt);
-    const dir = state.ball.lock > 0
-      ? normalize(sub(setPieceTarget(state, p), p.pos))
-      : desiredDirection(state, p, possession);
+    if (state.ball.lock > 0) {
+      p.pos = moveToward(p.pos, setPieceTarget(state, p), step);
+      p.pos = { x: clamp(p.pos.x, PLAY_AREA.minX, PLAY_AREA.maxX), y: clamp(p.pos.y, PLAY_AREA.minY, PLAY_AREA.maxY) };
+      continue;
+    }
+    const dir = desiredDirection(state, p, possession, step);
     p.pos = {
       x: clamp(p.pos.x + dir.x * step, PLAY_AREA.minX, PLAY_AREA.maxX),
       y: clamp(p.pos.y + dir.y * step, PLAY_AREA.minY, PLAY_AREA.maxY),
@@ -39,19 +42,20 @@ function possessionTeam(state: MatchState): TeamId | null {
   return state.ball.flight?.team ?? null;
 }
 
-function desiredDirection(state: MatchState, p: Player, possession: TeamId | null): Vec2 {
+function desiredDirection(state: MatchState, p: Player, possession: TeamId | null, step: number): Vec2 {
+  // El lanzador se queda quieto durante el vuelo del tiro.
+  if (state.ball.flight?.kind === "shot" && state.ball.lastHolder === p.id) return ZERO;
   const holder = state.ball.holder === null ? null : state.players[state.ball.holder];
 
   if (holder?.id === p.id) {
-    // El jugador que controlas no se mueve con el balón: decides tú cuándo tirar o pasar.
-    if (p.team === state.userTeam) return ZERO;
     const goal = attackBasket(p.team);
-    if (dist(p.pos, goal) <= AI.stopDistance) return ZERO;
     return avoidOpponents(state, p, normalize(sub(goal, p.pos)));
   }
   if (possession === null) return chaseLooseBall(state, p);
   if (possession === p.team) {
-    return avoidOpponents(state, p, normalize(sub(currentSpot(state, p), p.pos)));
+    const spot = currentSpot(state, p);
+    if (dist(p.pos, spot) <= Math.max(step, 2)) return ZERO;
+    return avoidOpponents(state, p, normalize(sub(spot, p.pos)));
   }
   return defend(state, p, holder);
 }
@@ -84,7 +88,9 @@ function chaseLooseBall(state: MatchState, p: Player): Vec2 {
 function defend(state: MatchState, p: Player, holder: Player | null): Vec2 {
   const toLane = normalize(sub(laneTarget(p, holder), p.pos));
   const separation = separationFromTeammates(state, p);
-  return normalize({ x: toLane.x + separation.x, y: toLane.y + separation.y });
+  const combined = { x: toLane.x + separation.x, y: toLane.y + separation.y };
+  if (Math.hypot(combined.x, combined.y) < 0.08) return ZERO;
+  return normalize(combined);
 }
 
 /** Punto del carril. Si hay portador, el defensor se desplaza hacia él y avanza según su profundidad. */

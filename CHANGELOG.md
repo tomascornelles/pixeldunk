@@ -1,6 +1,18 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.10.0] - 2026-12-18
+
+### Añadido
+- Selección de equipos en una modal con cuadrícula de camisetas y nombres.
+- Dos equipos aleatorios y distintos al entrar en la configuración de partido.
+
+### Corregido
+- Las equipaciones de Los Angeles Lakers usan blanco, amarillo y morado.
+- El portador avanza hacia la canasta y se detiene durante el tiro.
+- Los jugadores llegan a sus posiciones sin sobrepasarlas ni temblar.
+- Los pases favorecen al compañero libre más cercano y evitan devoluciones inmediatas de la IA.
+
 ## [0.9.2] - 2026-12-18
 
 ### Corregido

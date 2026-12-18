@@ -46,7 +46,16 @@ function makePlayer(id: number, team: TeamId, number: number, base: Vec2): Playe
 }
 
 function freshBall(pos: Vec2): Ball {
-  return { pos: { ...pos }, holder: null, flight: null, heldFor: 0, lastHolder: null, lock: 0, inboundFrom: null };
+  return {
+    pos: { ...pos },
+    holder: null,
+    flight: null,
+    heldFor: 0,
+    lastHolder: null,
+    lastPasser: null,
+    lock: 0,
+    inboundFrom: null,
+  };
 }
 
 function resetPositions(state: MatchState, tipoff: boolean): void {
@@ -137,7 +146,10 @@ function pickUpLooseBall(state: MatchState): void {
   if (state.phase !== "playing") return;
   const nearby = state.players.filter((p) => dist(p.pos, state.ball.pos) <= RULES.loosePickupRadius);
   const first = nearestPlayer(nearby, state.ball.pos);
-  if (first) state.ball.holder = first.id;
+  if (first) {
+    state.ball.holder = first.id;
+    state.ball.lastPasser = null;
+  }
 }
 
 function land(state: MatchState, flight: BallFlight): void {
@@ -166,6 +178,7 @@ function land(state: MatchState, flight: BallFlight): void {
     case "rebound":
       // El balón cae suelto. Lo recoge el primer jugador que llega (ver pickUpLooseBall).
       ball.holder = null;
+      ball.lastPasser = null;
       break;
   }
 }
@@ -183,6 +196,7 @@ function inbound(state: MatchState, team: TeamId, basket: Vec2): void {
     flight: null,
     heldFor: 0,
     lastHolder: inbounder.id,
+    lastPasser: null,
     inboundFrom: inbounder.id,
     lock: RULES.inboundLockSeconds,
   };

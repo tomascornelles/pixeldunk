@@ -163,3 +163,10 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: la camiseta sale de la plantilla SVG en tres equipaciones. association: cuerpo blanco, acento del equipo. icon: cuerpo del equipo, acentos blancos. statement: cuerpo negro, acento del equipo.
 - Decisión: los equipos de ejemplo se eliminan. Solo quedan los de la NBA.
 - Cómo regenerar: `npm install` y `node tools/generate-team-assets.mjs`.
+
+## Actualización 0.10.0
+
+- Decisión: los Lakers usan blanco, amarillo `#FDB927` y morado `#552583` en sus tres equipaciones.
+- Decisión: cada nuevo inicio de configuración elige dos equipos distintos al azar; el usuario puede cambiarlos en una modal con cuadrícula de camisetas icon y nombres.
+- Decisión: el portador avanza hacia la canasta y se detiene durante el tiro.
+- Corrección: el movimiento llega a las posiciones sin sobrepasarlas; los pases buscan al compañero libre más cercano y la IA evita devolver inmediatamente el balón al pasador.

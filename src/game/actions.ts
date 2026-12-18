@@ -25,6 +25,7 @@ export function passTo(state: MatchState, receiverId: number): boolean {
   const holder = state.players[holderId];
   const receiver = state.players[receiverId];
   if (receiver.team !== holder.team || receiver.id === holder.id) return false;
+  state.ball.lastPasser = holder.id;
   startFlight(state, {
     kind: "pass",
     team: holder.team,
@@ -87,6 +88,7 @@ export function stealBall(state: MatchState, rng: () => number): boolean {
   if (!near || dist(near.pos, holder.pos) > RULES.stealRange) return false;
   if (rng() >= RULES.stealChance) return false;
   state.ball.holder = near.id;
+  state.ball.lastPasser = null;
   return true;
 }
 
@@ -100,24 +102,15 @@ export function aiSteal(state: MatchState, dt: number, rng: () => number): boole
   if (!near || dist(near.pos, holder.pos) > RULES.stealRange) return false;
   if (rng() >= AI.stealPerSecond * dt) return false;
   state.ball.holder = near.id;
+  state.ball.lastPasser = null;
   return true;
 }
 
 export function bestPassTarget(state: MatchState, holder: Player, direction: Vec2): number | null {
   const teammates = playersOf(state, holder.team).filter((p) => p.id !== holder.id);
   const aim = normalize(direction);
-  let best: Player | undefined;
-  let bestScore = -Infinity;
-  for (const candidate of teammates) {
-    const cos = dot(aim, normalize(sub(candidate.pos, holder.pos)));
-    if (cos < 0.3) continue;
-    const score = cos * 100 - dist(holder.pos, candidate.pos) * 0.05;
-    if (score > bestScore) {
-      bestScore = score;
-      best = candidate;
-    }
-  }
-  return best?.id ?? nearestPlayer(teammates, holder.pos)?.id ?? null;
+  const forward = teammates.filter((candidate) => dot(aim, normalize(sub(candidate.pos, holder.pos))) >= 0.3);
+  return nearestPlayer(forward.length ? forward : teammates, holder.pos)?.id ?? null;
 }
 
 /** Decisiones del equipo visitante con balón: tirar si está cerca, pasar si hay alguien libre. */
@@ -144,13 +137,13 @@ function aiCharge(rng: () => number): number {
 }
 
 function findOpenTeammate(state: MatchState, holder: Player): Player | undefined {
-  const goal = attackBasket(holder.team);
   const defenders = playersOf(state, opponentOf(holder.team));
-  return playersOf(state, holder.team)
+  const open = playersOf(state, holder.team)
     .filter((p) => p.id !== holder.id)
     .filter((p) => {
       const near = nearestPlayer(defenders, p.pos);
       return !near || dist(near.pos, p.pos) >= AI.openRadius;
-    })
-    .sort((a, b) => dist(a.pos, goal) - dist(b.pos, goal))[0];
+    });
+  const alternatives = open.filter((p) => p.id !== state.ball.lastPasser);
+  return nearestPlayer(alternatives.length ? alternatives : open, holder.pos);
 }
