@@ -183,3 +183,4 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: tras cada acción, la formación se recoloca y la IA responde con una acción táctica.
 - Decisión: cada turno da 5 s para decidir y cada posesión dura 24 s reales, hasta el tiro o cambio de balón.
 - Decisión: la flecha de saque rebota entre los extremos.
+- Corrección 0.12.1: si falla un robo, avanza una casilla el portador rival; todos se recolocan salvo el defensor que intentó robar.

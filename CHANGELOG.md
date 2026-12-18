@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.12.1] - 2026-12-18
+
+### Corregido
+- Si falla un intento de robo, el portador rival avanza una casilla y el resto de jugadores se recoloca; el defensor que intentó robar se queda quieto.
+
 ## [0.12.0] - 2026-12-18
 
 ### Cambiado

@@ -72,6 +72,16 @@ export function resolveAiTurn(
   moveFormation(state, holder, new Set([userActorId, holder.id, receiverId]));
 }
 
+/** Si falla un robo, la ofensiva avanza una casilla y el resto acompaña, salvo el defensor que falló. */
+export function resolveFailedSteal(state: MatchState, defenderId: number): void {
+  const holderId = state.ball.holder;
+  if (holderId === null || state.ball.flight) return;
+  const holder = state.players[holderId];
+  if (holder.team === state.userTeam) return;
+  moveOneStepToward(state, holder, cellAt(attackBasket(holder.team)));
+  moveFormation(state, holder, new Set([defenderId, holder.id]));
+}
+
 /** Los compañeros ocupan carriles y los defensores se compactan hacia balón y receptores. */
 export function moveFormation(
   state: MatchState,

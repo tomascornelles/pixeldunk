@@ -8,7 +8,7 @@ import type { MatchConfig, MatchState, Phase, Player } from "../game/model";
 import { attackBasket, holderTeam, nearestPlayer, playersOf } from "../game/queries";
 import { zoneBands, type ZoneBands } from "../game/shot";
 import { moveFormation } from "../game/ai";
-import { completeUserAction, movePlayerOneCell } from "../game/turns";
+import { completeFailedSteal, completeUserAction, movePlayerOneCell } from "../game/turns";
 import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
 import { drawReferenceLines } from "./court";
 import { drawChargeBar, drawRing } from "./sprites";
@@ -248,8 +248,9 @@ export class GameScene extends Phaser.Scene {
         holder.pos,
       );
       if (defender) {
-        stealBall(this.state, Math.random);
-        completeUserAction(this.state, Math.random, defender.id);
+        const stolen = stealBall(this.state, Math.random);
+        if (stolen) completeUserAction(this.state, Math.random, defender.id);
+        else completeFailedSteal(this.state, defender.id);
       }
     }
   }

@@ -57,4 +57,4 @@ Al empezar a cargar un tiro, el portador se detiene y permanece quieto durante e
 
 ## Estado tras 0.12.0
 
-El partido se juega por turnos en una rejilla invisible de 5 × 8. El usuario desliza para mover una casilla, toca un compañero para pasar o mantiene para tirar. En defensa mueve al defensor más cercano y puede intentar robar desde una casilla adyacente. Hay 5 s para decidir y 24 s reales por posesión; el marcador muestra ambos relojes.
+El partido se juega por turnos en una rejilla invisible de 5 × 8. El usuario desliza para mover una casilla, toca un compañero para pasar o mantiene para tirar. En defensa mueve al defensor más cercano y puede intentar robar desde una casilla adyacente. Si falla, el portador avanza y el defensor que lo intentó se queda quieto. Hay 5 s para decidir y 24 s reales por posesión; el marcador muestra ambos relojes.

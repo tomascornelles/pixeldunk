@@ -1,5 +1,5 @@
 import { RULES } from "../core/constants";
-import { resolveAiTurn, movePlayerOneCell } from "./ai";
+import { resolveAiTurn, resolveFailedSteal, movePlayerOneCell } from "./ai";
 import type { MatchState } from "./model";
 
 export { movePlayerOneCell };
@@ -22,6 +22,14 @@ export function expireUserTurn(state: MatchState, rng: () => number): void {
   state.pendingAiResponse = false;
   resolveAiTurn(state, rng);
   state.decisionSeconds = RULES.decisionSeconds;
+}
+
+/** El robo fallido consume el turno: el portador rival avanza, salvo el defensor que lo intentó. */
+export function completeFailedSteal(state: MatchState, defenderId: number): void {
+  state.turnNumber += 1;
+  state.pendingAiResponse = false;
+  state.decisionSeconds = RULES.decisionSeconds;
+  resolveFailedSteal(state, defenderId);
 }
 
 /** Continúa el turno tras acabar un pase o tiro del usuario. */
