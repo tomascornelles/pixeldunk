@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.19.0] - 2026-12-18
+
+### Cambiado
+- La barra de turno se amplía al ancho del campo y se muestra en su borde inferior.
+- Las bandas blancas exteriores al campo usan también el color de acento del equipo local.
+
 ## [0.18.0] - 2026-12-18
 
 ### Cambiado

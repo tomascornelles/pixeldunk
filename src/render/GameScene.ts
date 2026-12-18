@@ -342,6 +342,15 @@ export class GameScene extends Phaser.Scene {
     const holderPos = holder ? (this.animator.player(holder.id)?.pos ?? holder.pos) : null;
     if (holderPos) drawRing(g, holderPos);
 
+    if (this.state.phase === "playing") {
+      const progress = Math.max(0, Math.min(1, this.state.decisionSeconds / RULES.decisionSeconds));
+      const y = COURT.height - 8;
+      g.fillStyle(0x1f2937, 0.9);
+      g.fillRect(0, y, COURT.width, 8);
+      g.fillStyle(0xffe66d, 1);
+      g.fillRect(0, y, COURT.width * progress, 8);
+    }
+
     if (this.state.phase === "tipoff") {
       drawChargeBar(g, { x: 100, y: 190 }, tipoffProgress(this.time.now), TIPOFF_BANDS, 120);
       return;

@@ -28,11 +28,9 @@ export function mountGame(
             </span>
             <span class="board-countdown" aria-label="Tiempo para decidir">
               <small>TURNO</small><b data-field="decision-clock">5</b>
-              <span class="turn-progress" data-field="turn-progress" role="progressbar"
+              <span class="sr-only" data-field="turn-progress" role="progressbar"
                 aria-label="Tiempo de turno" aria-valuemin="0" aria-valuemax="${RULES.decisionSeconds}"
-                aria-valuenow="${RULES.decisionSeconds}">
-                <span></span>
-              </span>
+                aria-valuenow="${RULES.decisionSeconds}">Tiempo restante</span>
             </span>
           </div>
         </div>
@@ -72,6 +70,8 @@ export function mountGame(
   };
 
   const scene = new GameScene(config, teamNames.homeAccent, { onFrame: (view: MatchView) => render(view) });
+  const previousCanvasBackground = canvasHost.style.backgroundColor;
+  canvasHost.style.backgroundColor = teamNames.homeAccent;
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -92,12 +92,10 @@ export function mountGame(
     setText("shot-clock", String(Math.ceil(view.shotClock)));
     setText("decision-clock", String(Math.ceil(view.decisionClock)));
     const turnProgress = field("turn-progress");
-    const turnRatio = Math.max(0, Math.min(1, view.decisionClock / RULES.decisionSeconds));
     const secondsLeft = Math.ceil(view.decisionClock);
     if (turnProgress.getAttribute("aria-valuenow") !== String(secondsLeft)) {
       turnProgress.setAttribute("aria-valuenow", String(secondsLeft));
     }
-    turnProgress.style.setProperty("--turn-progress", String(turnRatio));
     const hint = field("controls-hint");
     const hintText = view.phase === "tipoff"
       ? "Toca dentro de la zona"
@@ -148,6 +146,7 @@ export function mountGame(
     root.removeEventListener("click", onClick);
     window.removeEventListener("keydown", onKey);
     game.destroy(true);
+    canvasHost.style.backgroundColor = previousCanvasBackground;
     root.innerHTML = "";
   }
 
