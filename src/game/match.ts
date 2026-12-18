@@ -1,10 +1,10 @@
-import { COURT, RULES } from "../core/constants";
+import { COURT, RULES, THREE_POINT_RADIUS } from "../core/constants";
 import { GRID, cellAt, cellCenter, cellDistance } from "../core/grid";
 import { dist, lerp, type Vec2 } from "../core/geometry";
 import { resolveAiTurn } from "./ai";
 import { completePendingAiResponse, expireUserTurn } from "./turns";
 import type { Ball, BallFlight, MatchConfig, MatchState, Player, TeamId } from "./model";
-import { nearestPlayer, opponentOf, playersOf } from "./queries";
+import { attackBasket, nearestPlayer, opponentOf, playersOf } from "./queries";
 
 const SPAWN_COLUMNS = [1, 2, 3];
 const CENTER_CELL = { col: 2, row: 4 };
@@ -176,11 +176,14 @@ function land(state: MatchState, flight: BallFlight): void {
 
 /** Tras anotar, el equipo se coloca alrededor del aro que defenderá en la siguiente posesión. */
 function moveTeamToDefensiveHalf(state: MatchState, team: TeamId): void {
-  const centerRow = team === "home" ? 2 : GRID.rows - 3;
-  const wingRow = team === "home" ? centerRow + 1 : centerRow - 1;
+  const hoop = attackBasket(team);
+  const direction = hoop.y < COURT.height / 2 ? 1 : -1;
+  const wingX = COURT.width / 4;
+  const wingOffset = Math.sqrt(THREE_POINT_RADIUS ** 2 - (COURT.width / 2 - wingX) ** 2);
   for (const player of playersOf(state, team)) {
-    const row = player.number === 2 ? centerRow : wingRow;
-    player.pos = cellCenter({ col: player.number, row });
+    const x = player.number === 2 ? COURT.width / 2 : player.number === 1 ? wingX : COURT.width - wingX;
+    const offset = player.number === 2 ? THREE_POINT_RADIUS : wingOffset;
+    player.pos = { x, y: hoop.y + direction * offset };
   }
 }
 

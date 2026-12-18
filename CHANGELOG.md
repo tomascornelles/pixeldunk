@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.20.0] - 2026-12-18
+
+### Cambiado
+- Tras encestar, el equipo que pasa a defender ocupa la formación de la imagen: alas abiertas en los lados del arco y dorsal 2 en su centro.
+- La configuración permite cambiar a un nuevo par aleatorio de equipos sin repetir el par actual.
+
 ## [0.19.0] - 2026-12-18
 
 ### Cambiado

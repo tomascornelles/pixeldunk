@@ -106,6 +106,10 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
+    const samePair = shuffled.length > 2
+      && ((shuffled[0].id === config.homeTeamId && shuffled[1].id === config.awayTeamId)
+        || (shuffled[0].id === config.awayTeamId && shuffled[1].id === config.homeTeamId));
+    if (samePair) [shuffled[1], shuffled[2]] = [shuffled[2], shuffled[1]];
     config = { ...config, homeTeamId: shuffled[0].id, awayTeamId: shuffled[1]?.id ?? shuffled[0].id };
   }
 
@@ -122,6 +126,9 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
       </div>
       ${sideBlock("Tú", "homeTeam", "homeKit", config.homeTeamId, config.homeKit)}
       ${sideBlock("Rival", "awayTeam", "awayKit", config.awayTeamId, config.awayKit)}
+      <button type="button" class="random-teams-button" data-action="random-teams" aria-label="Elegir otros dos equipos al azar">
+        <span aria-hidden="true">🔀</span> Cambiar equipos al azar
+      </button>
       <label class="option-row">
         <input type="checkbox" data-field="overtime" ${config.overtime ? "checked" : ""} />
         <span class="option-icon" aria-hidden="true">OT</span>
@@ -146,6 +153,10 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
     const target = event.target as HTMLElement;
     const actionEl = target.closest<HTMLElement>("[data-action]");
     const action = actionEl?.dataset.action;
+    if (action === "random-teams") {
+      showSetup(root, canvasHost, true);
+      return;
+    }
     if (action === "choose-team") {
       const side = actionEl?.dataset.side ?? "home";
       const title = root.querySelector<HTMLElement>("#team-dialog-title");
