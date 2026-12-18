@@ -176,7 +176,7 @@ function land(state: MatchState, flight: BallFlight): void {
 
 /** Tras anotar, el equipo se coloca alrededor del aro que defenderá en la siguiente posesión. */
 function moveTeamToDefensiveHalf(state: MatchState, team: TeamId): void {
-  const hoop = attackBasket(team);
+  const hoop = attackBasket(opponentOf(team));
   const direction = hoop.y < COURT.height / 2 ? 1 : -1;
   const wingX = COURT.width / 4;
   const wingOffset = Math.sqrt(THREE_POINT_RADIUS ** 2 - (COURT.width / 2 - wingX) ** 2);
