@@ -68,7 +68,8 @@
   {
     "id": "nba-los-angeles-lakers",
     "name": "Los Angeles Lakers",
-    "color": "#552583"
+    "color": "#552583",
+    "accent": "#FDB927"
   },
   {
     "id": "nba-memphis-grizzlies",

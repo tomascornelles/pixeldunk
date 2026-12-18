@@ -31,9 +31,9 @@ const STRIPPED = TEMPLATE.replace(/<style>[\s\S]*?<\/style>/, "");
 
 /** Cada equipación define qué color va en cada ranura de la plantilla. */
 const KITS = {
-  association: (team) => ({ body: WHITE, team, dark: BLACK }),
-  icon: (team) => ({ body: team, team: WHITE, dark: BLACK }),
-  statement: (team) => ({ body: BLACK, team, dark: WHITE }),
+  association: (team, accent) => ({ body: accent ?? WHITE, team, dark: BLACK }),
+  icon: (team, accent) => ({ body: team, team: accent ?? WHITE, dark: BLACK }),
+  statement: (team, accent) => ({ body: BLACK, team, dark: accent ?? WHITE }),
 };
 
 function kitSvg({ body, team, dark }) {
@@ -147,7 +147,7 @@ for (const team of TEAMS) {
   writeFileSync(join(dir, "team.json"), JSON.stringify({ name: team.name }, null, 2) + "\n");
   writeFileSync(join(dir, "court.png"), drawCourt(team.lines ?? team.color));
   for (const [kit, colors] of Object.entries(KITS)) {
-    const png = await sharp(Buffer.from(kitSvg(colors(team.color)))).resize(32, 32).png().toBuffer();
+    const png = await sharp(Buffer.from(kitSvg(colors(team.color, team.accent)))).resize(32, 32).png().toBuffer();
     writeFileSync(join(dir, `${kit}.png`), png);
   }
 }

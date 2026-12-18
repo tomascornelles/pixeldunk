@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.9.2] - 2026-12-18
+
+### Corregido
+- Las equipaciones de Los Angeles Lakers ya usan su paleta morado, amarillo y negro.
+
 ## [0.9.1] - 2026-12-18
 
 ### Cambiado
