@@ -1,6 +1,17 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.12.0] - 2026-12-18
+
+### Cambiado
+- Gameplay por turnos sobre una rejilla invisible de 5 × 8: deslizar mueve una casilla, tocar a un compañero pasa y mantener tira.
+- En defensa se mueve al defensor más cercano; tocar al portador desde una casilla adyacente intenta robar.
+- Compañeros y defensores se recolocan tras las acciones; la IA responde por turnos.
+
+### Añadido
+- Reloj de decisión de 5 s y reloj de posesión de 24 s visibles en el marcador.
+- Flecha del saque inicial con movimiento de rebote de lado a lado.
+
 ## [0.11.0] - 2026-12-18
 
 ### Añadido

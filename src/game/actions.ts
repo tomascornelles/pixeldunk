@@ -1,22 +1,19 @@
-import { AI, COURT, RULES, THREE_POINT_RADIUS, TIPOFF } from "../core/constants";
-import { clamp, dist, dot, normalize, sub, type Vec2 } from "../core/geometry";
-import type { BallFlight, MatchState, Player } from "./model";
+import { COURT, RULES, THREE_POINT_RADIUS, TIPOFF } from "../core/constants";
+import { dist, type Vec2 } from "../core/geometry";
+import { cellAt, isAdjacent } from "../core/grid";
+import type { BallFlight, MatchState } from "./model";
 import { attackBasket, nearestPlayer, opponentOf, playersOf } from "./queries";
 import { resolveShot, type ShotResult } from "./shot";
 
 const CENTER: Vec2 = { x: COURT.width / 2, y: COURT.height / 2 };
 
 export function startFlight(state: MatchState, flight: Omit<BallFlight, "from" | "elapsed">): void {
+  if (state.possessionTeam !== flight.team) {
+    state.possessionTeam = flight.team;
+    state.shotClockSeconds = RULES.possessionSeconds;
+  }
   state.ball.flight = { ...flight, from: { ...state.ball.pos }, elapsed: 0 };
   state.ball.holder = null;
-}
-
-/** Pase en la dirección del toque. */
-export function pass(state: MatchState, direction: Vec2): boolean {
-  const holderId = state.ball.holder;
-  if (holderId === null || state.ball.flight) return false;
-  const targetId = bestPassTarget(state, state.players[holderId], direction);
-  return targetId !== null && passTo(state, targetId);
 }
 
 export function passTo(state: MatchState, receiverId: number): boolean {
@@ -66,6 +63,8 @@ export function resolveTipOff(state: MatchState, progress: number): boolean {
   if (!receiver) return false;
   state.phase = "playing";
   state.nextPossession = opponentOf(winner);
+  state.decisionSeconds = RULES.decisionSeconds;
+  state.pendingAiResponse = winner !== state.userTeam;
   startFlight(state, {
     kind: "pass",
     team: winner,
@@ -78,72 +77,21 @@ export function resolveTipOff(state: MatchState, progress: number): boolean {
   return true;
 }
 
-/** Un toque del usuario en defensa intenta robar al portador si está cerca. */
+/** Tocar al portador desde una casilla vecina intenta robar el balón. */
 export function stealBall(state: MatchState, rng: () => number): boolean {
   const holderId = state.ball.holder;
   if (holderId === null || state.ball.flight) return false;
   const holder = state.players[holderId];
   if (holder.team === state.userTeam) return false;
-  const near = nearestPlayer(playersOf(state, state.userTeam), holder.pos);
-  if (!near || dist(near.pos, holder.pos) > RULES.stealRange) return false;
+  const adjacent = playersOf(state, state.userTeam)
+    .filter((player) => isAdjacent(cellAt(player.pos), cellAt(holder.pos)));
+  const near = nearestPlayer(adjacent, holder.pos);
+  if (!near) return false;
   if (rng() >= RULES.stealChance) return false;
   state.ball.holder = near.id;
+  state.ball.pos = { ...near.pos };
   state.ball.lastPasser = null;
+  state.possessionTeam = near.team;
+  state.shotClockSeconds = RULES.possessionSeconds;
   return true;
-}
-
-/** La IA roba con probabilidad por segundo si un defensor está en contacto con el portador del usuario. */
-export function aiSteal(state: MatchState, dt: number, rng: () => number): boolean {
-  const holderId = state.ball.holder;
-  if (holderId === null || state.ball.flight || state.ball.lock > 0) return false;
-  const holder = state.players[holderId];
-  if (holder.team !== state.userTeam) return false;
-  const near = nearestPlayer(playersOf(state, opponentOf(state.userTeam)), holder.pos);
-  if (!near || dist(near.pos, holder.pos) > RULES.stealRange) return false;
-  if (rng() >= AI.stealPerSecond * dt) return false;
-  state.ball.holder = near.id;
-  state.ball.lastPasser = null;
-  return true;
-}
-
-export function bestPassTarget(state: MatchState, holder: Player, direction: Vec2): number | null {
-  const teammates = playersOf(state, holder.team).filter((p) => p.id !== holder.id);
-  const aim = normalize(direction);
-  const forward = teammates.filter((candidate) => dot(aim, normalize(sub(candidate.pos, holder.pos))) >= 0.3);
-  return nearestPlayer(forward.length ? forward : teammates, holder.pos)?.id ?? null;
-}
-
-/** Decisiones del equipo visitante con balón: tirar si está cerca, pasar si hay alguien libre. */
-export function decideAiOffense(state: MatchState, rng: () => number): void {
-  const holderId = state.ball.holder;
-  if (holderId === null || state.ball.lock > 0) return;
-  const holder = state.players[holderId];
-  if (holder.team === state.userTeam) return;
-
-  const held = state.ball.heldFor;
-  const inRange = dist(holder.pos, attackBasket(holder.team)) <= AI.shootRange;
-  if (held >= AI.forceShootAfter || (inRange && held >= AI.shootAfter)) {
-    startShot(state, aiCharge(rng), rng);
-    return;
-  }
-  if (held >= AI.passAfter) {
-    const open = findOpenTeammate(state, holder);
-    if (open) passTo(state, open.id);
-  }
-}
-
-function aiCharge(rng: () => number): number {
-  return clamp(AI.skillCenter + (rng() - 0.5) * AI.skillSpread, 0, 1);
-}
-
-function findOpenTeammate(state: MatchState, holder: Player): Player | undefined {
-  const defenders = playersOf(state, opponentOf(holder.team));
-  const open = playersOf(state, holder.team)
-    .filter((p) => p.id !== holder.id)
-    .filter((p) => {
-      const near = nearestPlayer(defenders, p.pos);
-      return !near || dist(near.pos, p.pos) >= AI.openRadius;
-    });
-  const alternatives = open.filter((p) => p.id !== state.ball.lastPasser);
-  return nearestPlayer(alternatives.length ? alternatives : open, holder.pos);
 }

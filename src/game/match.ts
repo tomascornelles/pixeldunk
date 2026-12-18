@@ -1,17 +1,19 @@
 import { COURT, RULES } from "../core/constants";
+import { GRID, cellAt, cellCenter, cellDistance } from "../core/grid";
 import { dist, lerp, type Vec2 } from "../core/geometry";
-import { updatePlayers } from "./ai";
-import { aiSteal, decideAiOffense, startFlight } from "./actions";
+import { resolveAiTurn } from "./ai";
+import { completePendingAiResponse, expireUserTurn } from "./turns";
 import type { Ball, BallFlight, MatchConfig, MatchState, Player, TeamId } from "./model";
 import { nearestPlayer, opponentOf, playersOf } from "./queries";
 
-const SPAWN_X = [96, 160, 224];
-const CENTER: Vec2 = { x: COURT.width / 2, y: COURT.height / 2 };
+const SPAWN_COLUMNS = [1, 2, 3];
+const CENTER_CELL = { col: 2, row: 4 };
+const CENTER = cellCenter(CENTER_CELL);
 
 export function createMatch(config: MatchConfig, userTeam: TeamId): MatchState {
   const players: Player[] = [
-    ...SPAWN_X.map((x, i) => makePlayer(i, "home", i + 1, { x, y: 360 })),
-    ...SPAWN_X.map((x, i) => makePlayer(i + 3, "away", i + 1, { x, y: 120 })),
+    ...SPAWN_COLUMNS.map((col, i) => makePlayer(i, "home", i + 1, { col, row: 6 })),
+    ...SPAWN_COLUMNS.map((col, i) => makePlayer(i + 3, "away", i + 1, { col, row: 1 })),
   ];
   const state: MatchState = {
     config,
@@ -19,6 +21,11 @@ export function createMatch(config: MatchConfig, userTeam: TeamId): MatchState {
     ball: freshBall(CENTER),
     score: { home: 0, away: 0 },
     clockSeconds: config.quarterSeconds,
+    decisionSeconds: RULES.decisionSeconds,
+    shotClockSeconds: RULES.possessionSeconds,
+    possessionTeam: null,
+    pendingAiResponse: false,
+    turnNumber: 0,
     userTeam,
     phase: "playing",
     period: 0,
@@ -28,10 +35,14 @@ export function createMatch(config: MatchConfig, userTeam: TeamId): MatchState {
   return state;
 }
 
-/** Empieza un cuarto. El primero abre con saque inicial; el resto, con posesión alterna. */
+/** El primer cuarto usa salto; los siguientes alternan la posesión inicial. */
 export function startPeriod(state: MatchState, lengthSeconds: number): void {
   state.period += 1;
   state.clockSeconds = lengthSeconds;
+  state.decisionSeconds = RULES.decisionSeconds;
+  state.shotClockSeconds = RULES.possessionSeconds;
+  state.pendingAiResponse = false;
+  state.turnNumber += 1;
   resetPositions(state, state.period === 1);
 }
 
@@ -41,8 +52,9 @@ export function continueToNextPeriod(state: MatchState): boolean {
   return true;
 }
 
-function makePlayer(id: number, team: TeamId, number: number, base: Vec2): Player {
-  return { id, team, number, base, pos: { ...base }, spot: { ...base }, spotTimer: 0 };
+function makePlayer(id: number, team: TeamId, number: number, cell: { col: number; row: number }): Player {
+  const pos = cellCenter(cell);
+  return { id, team, number, base: pos, pos: { ...pos } };
 }
 
 function freshBall(pos: Vec2): Ball {
@@ -50,56 +62,64 @@ function freshBall(pos: Vec2): Ball {
     pos: { ...pos },
     holder: null,
     flight: null,
-    heldFor: 0,
-    lastHolder: null,
     lastPasser: null,
-    lock: 0,
-    inboundFrom: null,
   };
 }
 
 function resetPositions(state: MatchState, tipoff: boolean): void {
-  for (const p of state.players) {
-    p.pos = { ...p.base };
-    p.spot = { ...p.base };
-    p.spotTimer = 0;
+  for (const player of state.players) {
+    player.pos = { ...player.base };
   }
   if (tipoff) {
     state.phase = "tipoff";
+    state.possessionTeam = null;
     state.ball = freshBall(CENTER);
-    const homeCenter = state.players[0];
-    const awayCenter = state.players[3];
-    homeCenter.pos = { x: CENTER.x - 12, y: CENTER.y };
-    awayCenter.pos = { x: CENTER.x + 12, y: CENTER.y };
+    const homeCenter = playersOf(state, "home").find((player) => player.number === 2)!;
+    const awayCenter = playersOf(state, "away").find((player) => player.number === 2)!;
+    homeCenter.pos = cellCenter({ col: 1, row: CENTER_CELL.row });
+    awayCenter.pos = cellCenter({ col: 3, row: CENTER_CELL.row });
     return;
   }
   state.phase = "playing";
-  const starter = playersOf(state, state.nextPossession)[0];
-  state.ball = { ...freshBall(starter.pos), holder: starter.id, lastHolder: starter.id };
+  const starter = playersOf(state, state.nextPossession)[1];
+  const starterCell = cellAt(starter.pos);
+  state.ball = { ...freshBall(starter.pos), holder: starter.id };
+  state.possessionTeam = starter.team;
   state.nextPossession = opponentOf(state.nextPossession);
+  state.ball.pos = cellCenter(starterCell);
 }
 
-export function stepMatch(
-  state: MatchState,
-  dt: number,
-  rng: () => number,
-  stationaryPlayerId: number | null = null,
-): void {
-  if (state.ball.lock > 0) state.ball.lock = Math.max(0, state.ball.lock - dt);
-  if (state.phase === "playing") {
-    state.clockSeconds = Math.max(0, state.clockSeconds - dt);
-    if (state.clockSeconds === 0) endPeriod(state);
-    if (state.phase === "playing") {
-      trackHolder(state, dt);
-      // Durante el saque de fondo (lock) los jugadores se colocan, pero no deciden.
-      if (state.ball.lock === 0) {
-        decideAiOffense(state, rng);
-        aiSteal(state, dt, rng);
-      }
-      updatePlayers(state, dt, stationaryPlayerId);
+export function stepMatch(state: MatchState, dt: number, rng: () => number): void {
+  if (state.phase !== "playing") {
+    updateBall(state, dt);
+    return;
+  }
+
+  state.clockSeconds = Math.max(0, state.clockSeconds - dt);
+  if (state.clockSeconds === 0) endPeriod(state);
+  if (state.phase !== "playing") {
+    updateBall(state, dt);
+    return;
+  }
+
+  if (state.possessionTeam !== null && state.ball.flight?.kind !== "shot") {
+    state.shotClockSeconds = Math.max(0, state.shotClockSeconds - dt);
+    if (state.shotClockSeconds === 0) {
+      expirePossession(state, rng);
+      return;
     }
   }
+
+  if (!state.ball.flight) {
+    state.decisionSeconds = Math.max(0, state.decisionSeconds - dt);
+    if (state.decisionSeconds === 0) {
+      expireUserTurn(state, rng);
+    }
+  }
+
+  const hadFlight = state.ball.flight !== null;
   updateBall(state, dt);
+  if (hadFlight && !state.ball.flight) completePendingAiResponse(state, rng);
 }
 
 function endPeriod(state: MatchState): void {
@@ -115,83 +135,81 @@ function endPeriod(state: MatchState): void {
   state.phase = "finished";
 }
 
-function trackHolder(state: MatchState, dt: number): void {
-  const { ball } = state;
-  if (ball.holder !== ball.lastHolder) {
-    ball.lastHolder = ball.holder;
-    ball.heldFor = 0;
-    ball.inboundFrom = null;
-  } else if (ball.holder !== null) {
-    ball.heldFor += dt;
-  }
-}
-
 function updateBall(state: MatchState, dt: number): void {
-  const { ball } = state;
-  const flight = ball.flight;
+  const flight = state.ball.flight;
   if (!flight) {
-    if (ball.holder !== null) {
-      ball.pos = { ...state.players[ball.holder].pos };
-    } else {
-      pickUpLooseBall(state);
-    }
+    if (state.ball.holder !== null) state.ball.pos = { ...state.players[state.ball.holder].pos };
     return;
   }
   flight.elapsed += dt;
   const t = Math.min(1, flight.elapsed / flight.duration);
   const end = flight.targetPlayer !== null ? state.players[flight.targetPlayer].pos : flight.target;
-  ball.pos = lerp(flight.from, end, t);
+  state.ball.pos = lerp(flight.from, end, t);
   if (t < 1) return;
-  ball.flight = null;
+  state.ball.flight = null;
   land(state, flight);
 }
 
-/** Balón suelto: en cuanto un jugador llega a su alcance, lo coge. */
-function pickUpLooseBall(state: MatchState): void {
-  if (state.phase !== "playing") return;
-  const nearby = state.players.filter((p) => dist(p.pos, state.ball.pos) <= RULES.loosePickupRadius);
-  const first = nearestPlayer(nearby, state.ball.pos);
-  if (first) {
-    state.ball.holder = first.id;
-    state.ball.lastPasser = null;
-  }
-}
-
 function land(state: MatchState, flight: BallFlight): void {
-  const { ball } = state;
-  switch (flight.kind) {
-    case "pass":
-      ball.holder = flight.targetPlayer;
-      break;
-    case "shot":
-      if (flight.made && flight.team) {
-        state.score[flight.team] += flight.points;
-        inbound(state, opponentOf(flight.team), flight.target);
-      } else {
-        const towardCenter = flight.target.y < CENTER.y ? 22 : -22;
-        startFlight(state, {
-          kind: "rebound",
-          team: null,
-          target: { x: flight.target.x, y: flight.target.y + towardCenter },
-          targetPlayer: null,
-          duration: RULES.reboundFlightSeconds,
-          made: false,
-          points: 0,
-        });
-      }
-      break;
-    case "rebound":
-      // El balón cae suelto. Lo recoge el primer jugador que llega (ver pickUpLooseBall).
-      ball.holder = null;
-      ball.lastPasser = null;
-      break;
+  if (flight.kind === "pass" && flight.targetPlayer !== null) {
+    const receiver = state.players[flight.targetPlayer];
+    state.ball.holder = receiver.id;
+    state.ball.pos = { ...receiver.pos };
+    return;
+  }
+
+  if (flight.kind === "shot") {
+    if (flight.made && flight.team) {
+      state.score[flight.team] += flight.points;
+      inbound(state, opponentOf(flight.team), flight.target);
+      return;
+    }
+    const rebounder = nearestPlayer(state.players, flight.target);
+    if (!rebounder) return;
+    state.ball.holder = rebounder.id;
+    state.ball.pos = { ...rebounder.pos };
+    state.ball.lastPasser = null;
+    setPossession(state, rebounder.team);
+    return;
+  }
+
+}
+
+/** La posesión de 24 s vence y el otro equipo recibe el balón desde esa casilla. */
+function expirePossession(state: MatchState, rng: () => number): void {
+  const lostTeam = state.possessionTeam;
+  if (!lostTeam) return;
+  const winner = opponentOf(lostTeam);
+  const origin = state.ball.holder === null ? state.ball.pos : state.players[state.ball.holder].pos;
+  const receiver = nearestPlayer(playersOf(state, winner), origin);
+  if (!receiver) return;
+  state.ball.flight = null;
+  state.ball.holder = receiver.id;
+  state.ball.pos = { ...receiver.pos };
+  state.ball.lastPasser = null;
+  state.possessionTeam = winner;
+  state.shotClockSeconds = RULES.possessionSeconds;
+  state.decisionSeconds = RULES.decisionSeconds;
+  state.pendingAiResponse = false;
+  state.turnNumber += 1;
+  if (winner !== state.userTeam) resolveAiTurn(state, rng);
+}
+
+function setPossession(state: MatchState, team: TeamId): void {
+  if (state.possessionTeam !== team) {
+    state.possessionTeam = team;
+    state.shotClockSeconds = RULES.possessionSeconds;
   }
 }
 
-/** Saque de fondo: el equipo que encajó saca desde detrás del aro que le marcaron. */
+/** Saque de fondo sobre una casilla de la línea final, sin ocupar a otro jugador. */
 function inbound(state: MatchState, team: TeamId, basket: Vec2): void {
-  // Saque desde la línea de fondo, detrás del aro encajado.
-  const spot: Vec2 = { x: basket.x, y: basket.y < CENTER.y ? COURT.margin : COURT.height - COURT.margin };
+  const row = basket.y < COURT.height / 2 ? 0 : GRID.rows - 1;
+  const baselineCells = [2, 1, 3, 0, 4].map((col) => cellCenter({ col, row }));
+  const freeCells = baselineCells.filter((cell) =>
+    state.players.every((player) => cellDistance(cellAt(player.pos), cellAt(cell)) > 0),
+  );
+  const spot = freeCells.sort((a, b) => dist(a, basket) - dist(b, basket))[0] ?? baselineCells[0];
   const inbounder = nearestPlayer(playersOf(state, team), spot);
   if (!inbounder) return;
   inbounder.pos = { ...spot };
@@ -199,10 +217,8 @@ function inbound(state: MatchState, team: TeamId, basket: Vec2): void {
     pos: { ...spot },
     holder: inbounder.id,
     flight: null,
-    heldFor: 0,
-    lastHolder: inbounder.id,
     lastPasser: null,
-    inboundFrom: inbounder.id,
-    lock: RULES.inboundLockSeconds,
   };
+  setPossession(state, team);
+  state.decisionSeconds = RULES.decisionSeconds;
 }

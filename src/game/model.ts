@@ -13,16 +13,13 @@ export interface Player {
   readonly number: number;
   pos: Vec2;
   readonly base: Vec2;
-  /** Hueco que busca un atacante sin balón, y segundos hasta reevaluarlo. */
-  spot: Vec2;
-  spotTimer: number;
 }
 
-export type FlightKind = "pass" | "shot" | "rebound";
+export type FlightKind = "pass" | "shot";
 
 export interface BallFlight {
   readonly kind: FlightKind;
-  readonly team: TeamId | null;
+  readonly team: TeamId;
   readonly from: Vec2;
   readonly target: Vec2;
   readonly targetPlayer: number | null;
@@ -37,14 +34,8 @@ export interface Ball {
   pos: Vec2;
   holder: number | null;
   flight: BallFlight | null;
-  heldFor: number;
-  lastHolder: number | null;
   /** Último pasador: evita que la IA devuelva el balón en bucles inmediatos. */
   lastPasser: number | null;
-  /** Segundos en los que la IA no decide (tras un saque de fondo). */
-  lock: number;
-  /** Jugador que saca de fondo y todavía no ha soltado el balón. */
-  inboundFrom: number | null;
 }
 
 /** Configuración de un partido. home = tu equipo, away = rival. */
@@ -67,6 +58,11 @@ export interface MatchState {
   ball: Ball;
   readonly score: Record<TeamId, number>;
   clockSeconds: number;
+  decisionSeconds: number;
+  shotClockSeconds: number;
+  possessionTeam: TeamId | null;
+  pendingAiResponse: boolean;
+  turnNumber: number;
   readonly userTeam: TeamId;
   phase: Phase;
   period: number;

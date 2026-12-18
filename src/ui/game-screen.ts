@@ -20,7 +20,15 @@ export function mountGame(
         </div>
         <div class="board-clock">
           <span class="clock" data-field="clock">0:00</span>
-          <span class="period" data-field="period">P1</span>
+          <div class="board-timers">
+            <span class="period" data-field="period">P1</span>
+            <span class="board-countdown" aria-label="Reloj de posesión">
+              <small>POSESIÓN</small><b data-field="shot-clock">24</b>
+            </span>
+            <span class="board-countdown" aria-label="Tiempo para decidir">
+              <small>TURNO</small><b data-field="decision-clock">5</b>
+            </span>
+          </div>
         </div>
         <div class="board-team board-away">
           <span class="board-team-name" title="${teamNames.away}">${teamNames.away}</span>
@@ -29,6 +37,7 @@ export function mountGame(
       </div>
       <button type="button" class="btn btn-secondary" data-action="pause" aria-label="Pausa">❚❚</button>
     </header>
+    <p class="controls-hint" data-field="controls-hint" aria-live="polite"></p>
     <div class="overlay" data-field="pause" hidden>
       <div class="btn-row">
         <button type="button" class="btn" data-action="resume" aria-label="Reanudar">▶</button>
@@ -51,6 +60,10 @@ export function mountGame(
   const pauseOverlay = field("pause");
   const breakOverlay = field("break");
   const endOverlay = field("end");
+  const setText = (name: string, value: string) => {
+    const element = field(name);
+    if (element.textContent !== value) element.textContent = value;
+  };
 
   const scene = new GameScene(config, { onFrame: (view: MatchView) => render(view) });
 
@@ -66,13 +79,25 @@ export function mountGame(
   });
 
   function render(view: MatchView): void {
-    field("home").textContent = String(view.homeScore);
-    field("away").textContent = String(view.awayScore);
-    field("clock").textContent = formatClock(view.clock);
-    field("period").textContent = view.overtime ? "OT" : `P${view.period}`;
+    setText("home", String(view.homeScore));
+    setText("away", String(view.awayScore));
+    setText("clock", formatClock(view.clock));
+    setText("period", view.overtime ? "OT" : `P${view.period}`);
+    setText("shot-clock", String(Math.ceil(view.shotClock)));
+    setText("decision-clock", String(Math.ceil(view.decisionClock)));
+    const hint = field("controls-hint");
+    const hintText = view.phase === "tipoff"
+      ? "Toca dentro de la zona"
+      : view.ballInFlight
+        ? "Balón en vuelo"
+      : view.userHasBall
+        ? "Desliza 1 casilla · Toca compañero: pase · Mantén: tiro"
+        : "Desliza 1 casilla · Toca rival adyacente: robo";
+    if (hint.textContent !== hintText) hint.textContent = hintText;
+    hint.hidden = view.phase === "break" || view.phase === "finished";
     const score = `${view.homeScore} – ${view.awayScore}`;
-    field("break-score").textContent = score;
-    field("end-score").textContent = score;
+    setText("break-score", score);
+    setText("end-score", score);
     breakOverlay.hidden = view.phase !== "break";
     endOverlay.hidden = view.phase !== "finished";
   }

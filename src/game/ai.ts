@@ -1,174 +1,188 @@
-import { AI, COURT, DEFENSE, PLAY_AREA, RULES } from "../core/constants";
-import { clamp, dist, lerp, moveToward, normalize, sub, type Vec2 } from "../core/geometry";
+import { AI, RULES } from "../core/constants";
+import { GRID, cellAt, cellCenter, cellDistance, sign, stepCell, type Cell } from "../core/grid";
+import { clamp } from "../core/geometry";
+import { startShot, passTo } from "./actions";
 import type { MatchState, Player, TeamId } from "./model";
 import { attackBasket, opponentOf, playersOf } from "./queries";
 
-const ZERO: Vec2 = { x: 0, y: 0 };
-const CENTER: Vec2 = { x: COURT.width / 2, y: COURT.height / 2 };
+const DIRECTIONS = [
+  [-1, -1], [0, -1], [1, -1],
+  [-1, 0],              [1, 0],
+  [-1, 1],  [0, 1], [1, 1],
+] as const;
 
-/** Carriles de defensa: el 1 cubre por la izquierda, el 2 en el centro y el 3 por la derecha. */
-const LANE_X = [100, 160, 220];
+const LANE_COLUMNS = [1, 2, 3];
 
-/** Ayuda: cuánto se desplaza un defensor hacia el portador para ayudar a su compañero. */
-const HELP_FACTOR = 0.5;
-const HELP_LIMIT = 60;
-
-/** Separación mínima entre defensores: se ayudan, pero no ocupan el mismo sitio. */
-const DEFENDER_SPACING = 34;
-const SEPARATION_WEIGHT = 1.2;
-
-/** Mueve a todos los jugadores según su papel. */
-export function updatePlayers(state: MatchState, dt: number, stationaryPlayerId: number | null = null): void {
-  const step = RULES.playerSpeed * dt;
-  const possession = possessionTeam(state);
-  for (const p of state.players) {
-    if (p.id === stationaryPlayerId) continue;
-    if (p.id === state.ball.inboundFrom) continue;
-    p.spotTimer = Math.max(0, p.spotTimer - dt);
-    if (state.ball.lock > 0) {
-      p.pos = moveToward(p.pos, setPieceTarget(state, p), step);
-      p.pos = { x: clamp(p.pos.x, PLAY_AREA.minX, PLAY_AREA.maxX), y: clamp(p.pos.y, PLAY_AREA.minY, PLAY_AREA.maxY) };
-      continue;
-    }
-    const dir = desiredDirection(state, p, possession, step);
-    p.pos = {
-      x: clamp(p.pos.x + dir.x * step, PLAY_AREA.minX, PLAY_AREA.maxX),
-      y: clamp(p.pos.y + dir.y * step, PLAY_AREA.minY, PLAY_AREA.maxY),
-    };
-  }
-}
-
-function possessionTeam(state: MatchState): TeamId | null {
-  if (state.ball.holder !== null) return state.players[state.ball.holder].team;
-  return state.ball.flight?.team ?? null;
-}
-
-function desiredDirection(state: MatchState, p: Player, possession: TeamId | null, step: number): Vec2 {
-  // El lanzador se queda quieto durante el vuelo del tiro.
-  if (state.ball.flight?.kind === "shot" && state.ball.lastHolder === p.id) return ZERO;
-  const holder = state.ball.holder === null ? null : state.players[state.ball.holder];
-
-  if (holder?.id === p.id) {
-    const goal = attackBasket(p.team);
-    return avoidOpponents(state, p, normalize(sub(goal, p.pos)));
-  }
-  if (possession === null) return chaseLooseBall(state, p);
-  if (possession === p.team) {
-    const spot = currentSpot(state, p);
-    if (dist(p.pos, spot) <= Math.max(step, 2)) return ZERO;
-    return avoidOpponents(state, p, normalize(sub(spot, p.pos)));
-  }
-  return defend(state, p, holder);
+/** Un movimiento táctico equivale siempre a una casilla, diagonal incluida. */
+export function movePlayerOneCell(state: MatchState, player: Player, dc: number, dr: number): boolean {
+  if (Math.abs(dc) > 1 || Math.abs(dr) > 1 || (dc === 0 && dr === 0)) return false;
+  const next = stepCell(cellAt(player.pos), dc, dr);
+  if (!next || isOccupied(state, next, player.id)) return false;
+  player.pos = cellCenter(next);
+  if (state.ball.holder === player.id) state.ball.pos = { ...player.pos };
+  return true;
 }
 
 /**
- * Colocación durante el saque de fondo. El sacador queda fijo; un compañero se sitúa cerca
- * de él, otro en medio campo, y el equipo que defiende vuelve a su zona.
+ * Respuesta de un turno de la IA:
+ * - con balón propio, avanza, pasa bajo presión o tira cerca del aro;
+ * - defendiendo, intenta robar si está adyacente y recoloca las líneas de pase.
  */
-function setPieceTarget(state: MatchState, p: Player): Vec2 {
-  const inbounder = state.ball.inboundFrom === null ? undefined : state.players[state.ball.inboundFrom];
-  if (!inbounder) return p.base;
-  if (p.team !== inbounder.team) return laneTarget(p, null);
-  if (p.id === inbounder.id) return inbounder.pos;
-  const towardCenter = inbounder.pos.y < CENTER.y ? 1 : -1;
-  const [near] = playersOf(state, inbounder.team)
-    .filter((t) => t.id !== inbounder.id)
-    .sort((a, b) => a.number - b.number);
-  if (near.id === p.id) return { x: inbounder.pos.x, y: inbounder.pos.y + towardCenter * 45 };
-  return CENTER;
-}
+export function resolveAiTurn(
+  state: MatchState,
+  rng: () => number,
+  userActorId: number | null = null,
+): void {
+  const holderId = state.ball.holder;
+  if (holderId === null || state.ball.flight || state.phase !== "playing") return;
+  const holder = state.players[holderId];
 
-function chaseLooseBall(state: MatchState, p: Player): Vec2 {
-  if (dist(p.pos, state.ball.pos) <= RULES.looseChaseRadius) {
-    return normalize(sub(state.ball.pos, p.pos));
-  }
-  return normalize(sub(p.base, p.pos));
-}
-
-/** Defensa: cada uno en su carril, con ayuda hacia el balón y separación de sus compañeros. */
-function defend(state: MatchState, p: Player, holder: Player | null): Vec2 {
-  const toLane = normalize(sub(laneTarget(p, holder), p.pos));
-  const separation = separationFromTeammates(state, p);
-  const combined = { x: toLane.x + separation.x, y: toLane.y + separation.y };
-  if (Math.hypot(combined.x, combined.y) < 0.08) return ZERO;
-  return normalize(combined);
-}
-
-/** Punto del carril. Si hay portador, el defensor se desplaza hacia él y avanza según su profundidad. */
-function laneTarget(p: Player, holder: Player | null): Vec2 {
-  const basket = attackBasket(opponentOf(p.team));
-  const towardCenter = basket.y < CENTER.y ? 1 : -1;
-  const lane = LANE_X[p.number - 1];
-  const target: Vec2 = holder
-    ? {
-        x: lane + clamp((holder.pos.x - CENTER.x) * HELP_FACTOR, -HELP_LIMIT, HELP_LIMIT),
-        y: basket.y + towardCenter * (60 + 60 * clamp(Math.abs(holder.pos.y - basket.y) / 212, 0, 1)),
-      }
-    : { x: lane, y: basket.y + towardCenter * 60 };
-  return clampToZone(target, basket);
-}
-
-/** Empuje que aparta a un defensor de sus compañeros cuando están demasiado cerca. */
-function separationFromTeammates(state: MatchState, p: Player): Vec2 {
-  let x = 0;
-  let y = 0;
-  for (const mate of playersOf(state, p.team)) {
-    if (mate.id === p.id) continue;
-    const d = dist(p.pos, mate.pos);
-    if (d <= 0 || d >= DEFENDER_SPACING) continue;
-    const push = normalize(sub(p.pos, mate.pos));
-    const strength = ((DEFENDER_SPACING - d) / DEFENDER_SPACING) * SEPARATION_WEIGHT;
-    x += push.x * strength;
-    y += push.y * strength;
-  }
-  return { x, y };
-}
-
-function clampToZone(point: Vec2, basket: Vec2): Vec2 {
-  const d = dist(point, basket);
-  return d <= DEFENSE.zoneRadius ? point : lerp(basket, point, DEFENSE.zoneRadius / d);
-}
-
-function currentSpot(state: MatchState, p: Player): Vec2 {
-  if (p.spotTimer <= 0) {
-    p.spot = bestSpot(state, p);
-    p.spotTimer = AI.spotInterval;
-  }
-  return p.spot;
-}
-
-function bestSpot(state: MatchState, p: Player): Vec2 {
-  const basket = attackBasket(p.team);
-  const defenders = playersOf(state, opponentOf(p.team));
-  const teammates = playersOf(state, p.team).filter((t) => t.id !== p.id);
-  let best: Vec2 = p.base;
-  let bestScore = -Infinity;
-  for (const f of [0.2, 0.4, 0.6]) {
-    for (const x of [72, 120, 160, 200, 248]) {
-      const c = { x, y: CENTER.y + (basket.y - CENTER.y) * f };
-      const defenderGap = Math.min(...defenders.map((d) => dist(c, d.pos)));
-      const crowded = teammates.some((t) => dist(c, t.pos) < AI.teammateSpacing) ? 40 : 0;
-      const score = defenderGap - crowded - 0.1 * dist(c, basket) - 0.2 * dist(c, p.pos);
-      if (score > bestScore) {
-        bestScore = score;
-        best = c;
-      }
+  if (holder.team === state.userTeam) {
+    if (trySteal(state, holder, rng)) {
+      const newHolder = state.players[state.ball.holder!];
+      moveFormation(state, newHolder, new Set([userActorId, newHolder.id]));
+      return;
     }
+    moveFormation(state, holder, new Set([userActorId, holder.id]));
+    return;
   }
-  return best;
+
+  const holderCell = cellAt(holder.pos);
+  const hoopCell = cellAt(attackBasket(holder.team));
+  const defenders = playersOf(state, opponentOf(holder.team));
+  const nearestDefender = nearestByCell(defenders, holderCell);
+  const pressured = nearestDefender !== undefined
+    && cellDistance(cellAt(nearestDefender.pos), holderCell) <= 1;
+  const openMate = findOpenTeammate(state, holder);
+  const closeToHoop = cellDistance(holderCell, hoopCell) <= 3;
+  const moveDirection = directionTowardHoop(holderCell, hoopCell);
+  const canAdvance = canMoveInto(state, holder, moveDirection[0], moveDirection[1]);
+
+  let receiverId: number | null = null;
+  if (closeToHoop && (!pressured || rng() < 0.55)) {
+    startShot(state, clamp(AI.skillCenter + (rng() - 0.5) * AI.skillSpread, 0, 1), rng);
+  } else if (openMate && ((pressured && rng() < 0.7) || !canAdvance)) {
+    receiverId = openMate.id;
+    passTo(state, openMate.id);
+  } else if (!movePlayerOneCell(state, holder, moveDirection[0], moveDirection[1]) && openMate) {
+    receiverId = openMate.id;
+    passTo(state, openMate.id);
+  }
+
+  moveFormation(state, holder, new Set([userActorId, holder.id, receiverId]));
 }
 
-/** Se desvía de los rivales cercanos para no atravesarlos. */
-function avoidOpponents(state: MatchState, p: Player, dir: Vec2): Vec2 {
-  let x = dir.x;
-  let y = dir.y;
-  for (const opp of playersOf(state, opponentOf(p.team))) {
-    const d = dist(p.pos, opp.pos);
-    if (d <= 0 || d >= AI.avoidRadius) continue;
-    const push = normalize(sub(p.pos, opp.pos));
-    const strength = ((AI.avoidRadius - d) / AI.avoidRadius) * AI.avoidWeight;
-    x += push.x * strength;
-    y += push.y * strength;
+/** Los compañeros ocupan carriles y los defensores se compactan hacia balón y receptores. */
+export function moveFormation(
+  state: MatchState,
+  holder: Player,
+  excludedIds: ReadonlySet<number | null>,
+): void {
+  const holderCell = cellAt(holder.pos);
+  const offense = playersOf(state, holder.team);
+  const defense = playersOf(state, opponentOf(holder.team));
+  const hoop = cellAt(attackBasket(holder.team));
+  const forward = sign(hoop.row - holderCell.row);
+
+  for (const mate of offense) {
+    if (mate.id === holder.id || excludedIds.has(mate.id)) continue;
+    const side = mate.number < holder.number ? -1 : 1;
+    const depth = Math.abs(mate.number - holder.number) > 1 ? 2 : 1;
+    const target = {
+      col: clamp(holderCell.col + side, 0, GRID.columns - 1),
+      row: clamp(holderCell.row + forward * depth, 0, GRID.rows - 1),
+    };
+    moveOneStepToward(state, mate, target);
   }
-  return normalize({ x, y });
+
+  const closest = nearestByCell(defense, holderCell);
+  for (const defender of defense) {
+    if (excludedIds.has(defender.id)) continue;
+    const defenderCell = cellAt(defender.pos);
+    let target: Cell;
+    if (defender.id === closest?.id) {
+      const dc = sign(defenderCell.col - holderCell.col) || (defender.number === 1 ? -1 : 1);
+      const dr = sign(defenderCell.row - holderCell.row);
+      target = {
+        col: clamp(holderCell.col + dc, 0, GRID.columns - 1),
+        row: clamp(holderCell.row + dr, 0, GRID.rows - 1),
+      };
+    } else {
+      const ownHoop = cellAt(attackBasket(defender.team));
+      const towardHoop = sign(ownHoop.row - holderCell.row);
+      const lane = LANE_COLUMNS[defender.number - 1] ?? 2;
+      const shift = clamp(holderCell.col - 2, -1, 1);
+      target = {
+        col: clamp(lane + shift, 0, GRID.columns - 1),
+        row: clamp(holderCell.row + towardHoop, 0, GRID.rows - 1),
+      };
+    }
+    moveOneStepToward(state, defender, target);
+  }
+}
+
+function findOpenTeammate(state: MatchState, holder: Player): Player | undefined {
+  const defenders = playersOf(state, opponentOf(holder.team));
+  const open = playersOf(state, holder.team)
+    .filter((player) => player.id !== holder.id && player.id !== state.ball.lastPasser)
+    .filter((player) => defenders.every((defender) =>
+      cellDistance(cellAt(defender.pos), cellAt(player.pos)) > 1,
+    ));
+  return nearestByCell(open, cellAt(holder.pos));
+}
+
+function trySteal(state: MatchState, holder: Player, rng: () => number): boolean {
+  const defenders = playersOf(state, opponentOf(holder.team));
+  const nearest = nearestByCell(defenders, cellAt(holder.pos));
+  if (!nearest || cellDistance(cellAt(nearest.pos), cellAt(holder.pos)) > 1) return false;
+  if (rng() >= RULES.stealChance) return false;
+  state.ball.holder = nearest.id;
+  state.ball.lastPasser = null;
+  state.ball.pos = { ...nearest.pos };
+  setPossession(state, nearest.team);
+  return true;
+}
+
+function setPossession(state: MatchState, team: TeamId): void {
+  if (state.possessionTeam === team) return;
+  state.possessionTeam = team;
+  state.shotClockSeconds = RULES.possessionSeconds;
+}
+
+function nearestByCell(players: readonly Player[], cell: Cell): Player | undefined {
+  return [...players].sort(
+    (a, b) => cellDistance(cellAt(a.pos), cell) - cellDistance(cellAt(b.pos), cell),
+  )[0];
+}
+
+function directionTowardHoop(from: Cell, to: Cell): readonly [number, number] {
+  return [sign(to.col - from.col), sign(to.row - from.row)];
+}
+
+function canMoveInto(state: MatchState, player: Player, dc: number, dr: number): boolean {
+  if (dc === 0 && dr === 0) return false;
+  const next = stepCell(cellAt(player.pos), dc, dr);
+  return next !== null && !isOccupied(state, next, player.id);
+}
+
+function moveOneStepToward(state: MatchState, player: Player, target: Cell): boolean {
+  const from = cellAt(player.pos);
+  const before = cellDistance(from, target);
+  const options = DIRECTIONS
+    .flatMap(([dc, dr]) => {
+      const cell = stepCell(from, dc, dr);
+      return cell && !isOccupied(state, cell, player.id) ? [{ dc, dr, cell }] : [];
+    })
+    .sort((a, b) => cellDistance(a.cell, target) - cellDistance(b.cell, target));
+  const best = options[0];
+  if (!best || cellDistance(best.cell, target) >= before) return false;
+  return movePlayerOneCell(state, player, best.dc, best.dr);
+}
+
+function isOccupied(state: MatchState, cell: Cell, exceptId: number): boolean {
+  return state.players.some((player) =>
+    player.id !== exceptId
+    && cellAt(player.pos).col === cell.col
+    && cellAt(player.pos).row === cell.row,
+  );
 }

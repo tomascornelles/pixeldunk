@@ -175,3 +175,11 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 
 - Decisión: el portador queda inmóvil desde que empieza la carga del tiro hasta que termina el lanzamiento.
 - Decisión: el HUD usa un marcador estilo estadio con nombres de los equipos, puntuaciones iluminadas, reloj central y periodo.
+
+## Actualización 0.12.0
+
+- Decisión: el partido usa una rejilla invisible de 5 × 8 y turnos. Deslizar mueve una casilla en 8 direcciones; tocar un compañero pasa; toque largo tira.
+- Decisión: en defensa se mueve el defensor más cercano; tocar al portador desde una casilla adyacente intenta robar (40 %).
+- Decisión: tras cada acción, la formación se recoloca y la IA responde con una acción táctica.
+- Decisión: cada turno da 5 s para decidir y cada posesión dura 24 s reales, hasta el tiro o cambio de balón.
+- Decisión: la flecha de saque rebota entre los extremos.

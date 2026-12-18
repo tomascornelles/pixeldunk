@@ -24,18 +24,15 @@ export const MATCH_OPTIONS = {
 export const DEFAULT_MATCH = { quarterMinutes: 2, quarters: 4, overtime: false } as const;
 
 export const RULES = {
-  playerSpeed: 70,
+  decisionSeconds: 5,
+  possessionSeconds: 24,
   passFlightSeconds: 0.22,
   shotFlightSeconds: 0.55,
-  reboundFlightSeconds: 0.3,
-  stealRange: 40,
   stealChance: 0.4,
   tapMaxMs: 250,
+  movementThreshold: 18,
+  playerTapRadius: 24,
   chargeCycleMs: 1100,
-  reboundRadius: 40,
-  loosePickupRadius: 18,
-  looseChaseRadius: 120,
-  inboundLockSeconds: 1,
 } as const;
 
 /**
@@ -55,20 +52,10 @@ export const SHOT = {
 /** Probabilidad de entrar. Verde = canasta segura. */
 export const SHOT_CHANCE = { green: 1, yellow: 0.5, red: 0.05 } as const;
 
-/** Saque inicial: la flecha recorre la barra en bucle. Si se toca dentro de [from, to], gana el jugador. */
+/** Saque inicial: la flecha rebota entre los extremos; el centro de la barra gana el salto. */
 export const TIPOFF = { from: 0.4, to: 0.6, cycleMs: 1200 } as const;
 
 export const AI = {
-  avoidRadius: 36,
-  avoidWeight: 1.5,
-  shootRange: 200,
-  shootAfter: 1.2,
-  passAfter: 1.0,
-  forceShootAfter: 4,
-  openRadius: 55,
   skillCenter: 0.7,
   skillSpread: 0.5,
-  stealPerSecond: 0.35,
-  spotInterval: 0.6,
-  teammateSpacing: 40,
 } as const;

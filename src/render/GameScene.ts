@@ -1,11 +1,14 @@
 import Phaser from "phaser";
-import { TIPOFF } from "../core/constants";
-import { dist, sub } from "../core/geometry";
-import { pass, resolveTipOff, startShot, stealBall } from "../game/actions";
+import { RULES, TIPOFF } from "../core/constants";
+import { cellAt, isAdjacent, sign } from "../core/grid";
+import { dist } from "../core/geometry";
+import { passTo, resolveTipOff, startShot, stealBall } from "../game/actions";
 import { continueToNextPeriod, createMatch, stepMatch } from "../game/match";
 import type { MatchConfig, MatchState, Phase, Player } from "../game/model";
-import { attackBasket, holderTeam } from "../game/queries";
+import { attackBasket, holderTeam, nearestPlayer, playersOf } from "../game/queries";
 import { zoneBands, type ZoneBands } from "../game/shot";
+import { moveFormation } from "../game/ai";
+import { completeUserAction, movePlayerOneCell } from "../game/turns";
 import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
 import { drawReferenceLines } from "./court";
 import { drawChargeBar, drawRing } from "./sprites";
@@ -15,6 +18,10 @@ export interface MatchView {
   readonly homeScore: number;
   readonly awayScore: number;
   readonly clock: number;
+  readonly shotClock: number;
+  readonly decisionClock: number;
+  readonly userHasBall: boolean;
+  readonly ballInFlight: boolean;
   readonly period: number;
   readonly overtime: boolean;
   readonly phase: Phase;
@@ -29,8 +36,19 @@ const TIPOFF_BANDS: ZoneBands = {
   yellow: { from: TIPOFF.from, to: TIPOFF.to },
 };
 
-/** Posición de la flecha del saque inicial: va de izquierda a derecha en bucle. */
-const tipoffProgress = (now: number): number => (now % TIPOFF.cycleMs) / TIPOFF.cycleMs;
+/** La flecha del saque rebota de un extremo al otro. */
+const tipoffProgress = (now: number): number => {
+  const phase = (now % TIPOFF.cycleMs) / TIPOFF.cycleMs;
+  return phase <= 0.5 ? phase * 2 : (1 - phase) * 2;
+};
+
+function direction8(direction: { x: number; y: number }): readonly [number, number] {
+  const x = Math.abs(direction.x);
+  const y = Math.abs(direction.y);
+  if (x > y * 2) return [sign(direction.x), 0];
+  if (y > x * 2) return [0, sign(direction.y)];
+  return [sign(direction.x), sign(direction.y)];
+}
 
 /** Escena de Phaser: dibuja campo, camisetas y balón, y traduce toques en acciones. */
 export class GameScene extends Phaser.Scene {
@@ -43,6 +61,7 @@ export class GameScene extends Phaser.Scene {
   private paused = false;
   private lastHome = 0;
   private lastAway = 0;
+  private lastTurnNumber = 0;
 
   constructor(private readonly config: MatchConfig, private readonly hooks: GameHooks) {
     super({ key: "game" });
@@ -57,13 +76,17 @@ export class GameScene extends Phaser.Scene {
     drawReferenceLines(this.add.graphics());
 
     this.state = createMatch(this.config, "home");
+    this.lastTurnNumber = this.state.turnNumber;
     for (const p of this.state.players) this.createShirt(p);
 
     this.ballImage = this.add.image(0, 0, SPRITES.ball.key).setDepth(5000);
     this.overlay = this.add.graphics().setDepth(10000);
 
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPress(p));
-    this.input.on("pointerup", () => this.onRelease());
+    this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
+      if (p.isDown) this.gesture.move({ x: p.x, y: p.y });
+    });
+    this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onRelease(p));
   }
 
   /** Camiseta del jugador con su número. Cada lado usa el equipo y la equipación elegidos. */
@@ -86,11 +109,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (!this.paused) {
-      const chargingShot = this.gesture.chargeAt(this.time.now) !== null
-        && holderTeam(this.state) === this.state.userTeam;
-      const stationaryPlayerId = chargingShot ? this.state.ball.holder : null;
-      stepMatch(this.state, delta / 1000, Math.random, stationaryPlayerId);
+    if (!this.paused) stepMatch(this.state, delta / 1000, Math.random);
+    if (this.state.turnNumber !== this.lastTurnNumber) {
+      this.gesture.cancel();
+      this.lastTurnNumber = this.state.turnNumber;
     }
     this.celebrateScore();
     this.draw();
@@ -98,6 +120,10 @@ export class GameScene extends Phaser.Scene {
       homeScore: this.state.score.home,
       awayScore: this.state.score.away,
       clock: this.state.clockSeconds,
+      shotClock: this.state.shotClockSeconds,
+      decisionClock: this.state.decisionSeconds,
+      userHasBall: this.state.possessionTeam === this.state.userTeam,
+      ballInFlight: this.state.ball.flight !== null,
       period: this.state.period,
       overtime: this.state.period > this.config.quarters,
       phase: this.state.phase,
@@ -113,6 +139,7 @@ export class GameScene extends Phaser.Scene {
     this.paused = false;
     this.lastHome = 0;
     this.lastAway = 0;
+    this.lastTurnNumber = this.state.turnNumber;
   }
 
   continuePeriod(): void {
@@ -126,8 +153,9 @@ export class GameScene extends Phaser.Scene {
       resolveTipOff(this.state, tipoffProgress(this.time.now));
       return;
     }
-    // Durante la pausa tras canasta no se puede actuar.
-    if (this.state.ball.lock > 0) return;
+    if (this.state.phase !== "playing") return;
+    // No se aceptan nuevas acciones mientras el balón está en vuelo.
+    if (this.state.ball.flight || this.state.decisionSeconds <= 0) return;
     this.gesture.down(this.time.now, { x: p.x, y: p.y });
   }
 
@@ -163,14 +191,38 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private onRelease(): void {
-    const result = this.gesture.up(this.time.now);
+  private onRelease(pointer: Phaser.Input.Pointer): void {
+    const result = this.gesture.up(this.time.now, { x: pointer.x, y: pointer.y });
     if (!result || this.paused || this.state.phase !== "playing") return;
+    if (this.state.ball.flight) return;
+    if (result.kind === "move") {
+      this.handleMove(result.direction);
+      return;
+    }
     if (result.kind === "tap") {
       this.handleTap(result.pos);
       return;
     }
-    if (holderTeam(this.state) === this.state.userTeam) startShot(this.state, result.charge, Math.random);
+    if (holderTeam(this.state) === this.state.userTeam) {
+      const shooterId = this.state.ball.holder;
+      if (shooterId !== null && startShot(this.state, result.charge, Math.random)) {
+        moveFormation(this.state, this.state.players[shooterId], new Set([shooterId]));
+        completeUserAction(this.state, Math.random, shooterId);
+      }
+    }
+  }
+
+  private handleMove(direction: { x: number; y: number }): void {
+    const holderId = this.state.ball.holder;
+    if (holderId === null) return;
+    const holder = this.state.players[holderId];
+    const actor = holder.team === this.state.userTeam
+      ? holder
+      : nearestPlayer(playersOf(this.state, this.state.userTeam), holder.pos);
+    if (!actor) return;
+    const [dc, dr] = direction8(direction);
+    if (!movePlayerOneCell(this.state, actor, dc, dr)) return;
+    completeUserAction(this.state, Math.random, actor.id);
   }
 
   private handleTap(pos: { x: number; y: number }): void {
@@ -178,9 +230,27 @@ export class GameScene extends Phaser.Scene {
     if (holderId === null) return;
     const holder = this.state.players[holderId];
     if (holder.team === this.state.userTeam) {
-      pass(this.state, sub(pos, holder.pos));
+      const receiver = nearestPlayer(
+        playersOf(this.state, holder.team).filter((player) =>
+          player.id !== holder.id && dist(player.pos, pos) <= RULES.playerTapRadius,
+        ),
+        pos,
+      );
+      if (receiver && passTo(this.state, receiver.id)) {
+        completeUserAction(this.state, Math.random, holder.id);
+      }
     } else {
-      stealBall(this.state, Math.random);
+      if (dist(holder.pos, pos) > RULES.playerTapRadius) return;
+      const defender = nearestPlayer(
+        playersOf(this.state, this.state.userTeam).filter((player) =>
+          isAdjacent(cellAt(player.pos), cellAt(holder.pos)),
+        ),
+        holder.pos,
+      );
+      if (defender) {
+        stealBall(this.state, Math.random);
+        completeUserAction(this.state, Math.random, defender.id);
+      }
     }
   }
 

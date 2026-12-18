@@ -85,7 +85,7 @@ body {
   flex: 1;
   min-width: 0;
   min-height: 66px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(104px, 1.3fr) minmax(0, 1fr);
   align-items: center;
   padding: 6px 10px;
   border: 3px solid #46515d;
@@ -118,11 +118,11 @@ body {
 .away-score { color: #ffe66d; }
 .board-clock {
   display: grid;
-  min-width: 58px;
+  min-width: 0;
   justify-items: center;
   align-content: center;
-  gap: 2px;
-  padding: 0 8px;
+  gap: 4px;
+  padding: 0 6px;
   border-right: 1px solid rgba(255, 255, 255, 0.2);
   border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
@@ -134,7 +134,30 @@ body {
   line-height: 1;
   text-shadow: 0 0 10px rgba(255, 107, 107, 0.6);
 }
-.period { color: #cbd5df; font-size: 9px; font-weight: 700; line-height: 1.1; }
+.board-timers { display: flex; width: 100%; align-items: center; justify-content: space-around; gap: 4px; }
+.period { color: #cbd5df; font-size: 10px; font-weight: 700; line-height: 1.1; }
+.board-countdown { display: grid; justify-items: center; gap: 1px; color: #ffe66d; line-height: 1; }
+.board-countdown small { color: #aeb9c4; font: 700 6px/1 Poppins, sans-serif; letter-spacing: 0.02em; }
+.board-countdown b { font: 700 12px/1 "Titan One", sans-serif; font-variant-numeric: tabular-nums; }
+.controls-hint {
+  position: absolute;
+  right: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(24, 34, 44, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+.controls-hint[hidden] { display: none; }
 
 .overlay {
   position: absolute;
@@ -151,6 +174,14 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
+}
+@media (max-width: 360px) {
+  .hud { gap: 6px; padding: 8px; }
+  .hud .btn { min-width: 48px; min-height: 48px; padding: 0 10px; }
+  .stadium-board { min-height: 60px; padding: 4px 6px; grid-template-columns: minmax(0, 1fr) minmax(96px, 1.4fr) minmax(0, 1fr); }
+  .board-score { font-size: 27px; }
+  .board-team-name { font-size: 7px; }
+  .clock { font-size: 17px; }
 }
 
 .setup {
