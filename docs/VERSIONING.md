@@ -62,5 +62,6 @@ No incrementar por cada pequeño commit. Una entrega funcional integrada equival
 
 | Versión | Fecha | Motivo |
 |---|---|---|
+| 1.0.2 | 2026-12-18 | Fix: corregido ReferenceError de `onRefresh` en HUD |
 | 1.0.1 | 2026-12-18 | Fix: corregido ReferenceError en MatchScreen y reinicio mediante F5 |
 | 1.0.0 | 2026-12-16 | Versión inicial; Fase 0 (auditoría, documentación y agentes), sin cambio funcional de juego |

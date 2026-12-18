@@ -13,7 +13,13 @@ interface HUDProps {
   onRefresh: () => void;
 }
 
-export function HUD({ onPause, onChangePlayer, onPass, onShoot }: HUDProps): JSX.Element {
+export function HUD({
+  onPause,
+  onChangePlayer,
+  onPass,
+  onShoot,
+  onRefresh,
+}: HUDProps): JSX.Element {
   const snapshot = useMatchStore((s) => s.snapshot);
   const isPaused = useMatchStore((s) => s.isPaused);
   const controlledPlayerId = useMatchStore((s) => s.snapshot?.controlledPlayerId ?? null);

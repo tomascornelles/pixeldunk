@@ -2,6 +2,17 @@
 
 Historial cronológico. Formato: `MAJOR.MINOR.PATCH` según `docs/VERSIONING.md`.
 
+## 1.0.2 — 2026-12-18
+
+**Tipo:** fix.
+
+**Descripción:** corregido un `ReferenceError` al renderizar el HUD.
+
+**Correcciones:**
+- Incluido `onRefresh` en la desestructuración de propiedades de `HUD`, permitiendo que el botón de reinicio invoque el callback recibido.
+
+**Pruebas:** `npm run build`.
+
 ## 1.0.1 — 2026-12-18
 
 **Tipo:** fix.
