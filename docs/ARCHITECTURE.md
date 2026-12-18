@@ -26,7 +26,7 @@ docs/             Documentación del proyecto.
 
 `ui` y `render` dependen de `game`. `game` depende de `core`. `core` no depende de nadie. Así la simulación se puede probar sin navegador.
 
-`core/grid.ts` convierte posiciones a la rejilla lógica 5 × 8. `game/match.ts` actualiza los relojes de partido, turno y posesión; `game/turns.ts` consume acciones del usuario y coordina la respuesta de la IA.
+`core/grid.ts` convierte posiciones a la rejilla lógica 5 × 8. `game/match.ts` actualiza los relojes de partido, turno y posesión; `game/turns.ts` consume acciones del usuario y coordina la respuesta de la IA. `render/motion.ts` interpola visualmente jugadores y balón a partir del estado lógico sin alterarlo.
 
 ## Estrategia offline
 

@@ -9,6 +9,20 @@ export function drawRing(g: Phaser.GameObjects.Graphics, pos: Vec2): void {
   g.strokeCircle(pos.x, pos.y, 18);
 }
 
+/** Sombra proyectada sobre la pista cuando el balón está en el aire. */
+export function drawBallShadow(
+  g: Phaser.GameObjects.Graphics,
+  groundPos: Vec2,
+  height: number,
+): void {
+  const ratio = Math.min(1, height / 45);
+  const radiusX = 5 + ratio * 2;
+  const radiusY = 2.5 + ratio;
+  const alpha = Math.max(0.08, 0.28 - ratio * 0.14);
+  g.fillStyle(COLORS.ink, alpha);
+  g.fillEllipse(groundPos.x, groundPos.y + 2, radiusX * 2, radiusY * 2);
+}
+
 /**
  * Barra con zonas y una flecha que marca la posición actual (0..1).
  * La flecha apunta hacia abajo, sobre la barra.

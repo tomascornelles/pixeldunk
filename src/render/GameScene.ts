@@ -11,7 +11,8 @@ import { moveFormation } from "../game/ai";
 import { completeFailedSteal, completeUserAction, movePlayerOneCell } from "../game/turns";
 import { SPRITES, courtKey, kitKey, preloadAssets } from "./assets";
 import { drawReferenceLines } from "./court";
-import { drawChargeBar, drawRing } from "./sprites";
+import { MatchAnimator } from "./motion";
+import { drawBallShadow, drawChargeBar, drawRing } from "./sprites";
 import { TouchGesture } from "./touch";
 
 export interface MatchView {
@@ -56,12 +57,15 @@ export class GameScene extends Phaser.Scene {
   private overlay!: Phaser.GameObjects.Graphics;
   private shirts = new Map<number, Phaser.GameObjects.Image>();
   private numbers = new Map<number, Phaser.GameObjects.Text>();
+  private ballShadow!: Phaser.GameObjects.Graphics;
   private ballImage!: Phaser.GameObjects.Image;
+  private readonly animator = new MatchAnimator();
   private readonly gesture = new TouchGesture();
   private paused = false;
   private lastHome = 0;
   private lastAway = 0;
   private lastTurnNumber = 0;
+  private lastPeriod = 0;
 
   constructor(private readonly config: MatchConfig, private readonly hooks: GameHooks) {
     super({ key: "game" });
@@ -77,8 +81,11 @@ export class GameScene extends Phaser.Scene {
 
     this.state = createMatch(this.config, "home");
     this.lastTurnNumber = this.state.turnNumber;
+    this.lastPeriod = this.state.period;
+    this.animator.snap(this.state);
     for (const p of this.state.players) this.createShirt(p);
 
+    this.ballShadow = this.add.graphics().setDepth(10);
     this.ballImage = this.add.image(0, 0, SPRITES.ball.key).setDepth(5000);
     this.overlay = this.add.graphics().setDepth(10000);
 
@@ -109,10 +116,17 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (!this.paused) stepMatch(this.state, delta / 1000, Math.random);
+    const dt = delta / 1000;
+    if (!this.paused) stepMatch(this.state, dt, Math.random);
     if (this.state.turnNumber !== this.lastTurnNumber) {
       this.gesture.cancel();
       this.lastTurnNumber = this.state.turnNumber;
+    }
+    if (this.state.period !== this.lastPeriod) {
+      this.lastPeriod = this.state.period;
+      this.animator.snap(this.state);
+    } else if (!this.paused) {
+      this.animator.update(this.state, Math.min(dt, 0.1));
     }
     this.celebrateScore();
     this.draw();
@@ -140,10 +154,15 @@ export class GameScene extends Phaser.Scene {
     this.lastHome = 0;
     this.lastAway = 0;
     this.lastTurnNumber = this.state.turnNumber;
+    this.lastPeriod = this.state.period;
+    this.animator.snap(this.state);
   }
 
   continuePeriod(): void {
-    continueToNextPeriod(this.state);
+    if (continueToNextPeriod(this.state)) {
+      this.lastPeriod = this.state.period;
+      this.animator.snap(this.state);
+    }
   }
 
   /** En el saque inicial, el toque decide al instante según la posición de la flecha. */
@@ -257,25 +276,36 @@ export class GameScene extends Phaser.Scene {
 
   private draw(): void {
     for (const p of this.state.players) {
-      this.shirts.get(p.id)?.setPosition(p.pos.x, p.pos.y).setDepth(p.pos.y);
-      this.numbers.get(p.id)?.setPosition(p.pos.x, p.pos.y).setDepth(p.pos.y + 0.5);
+      const visual = this.animator.player(p.id);
+      const pos = visual?.pos ?? p.pos;
+      const depth = visual?.groundPos.y ?? p.pos.y;
+      this.shirts.get(p.id)?.setPosition(pos.x, pos.y).setDepth(depth);
+      this.numbers.get(p.id)?.setPosition(pos.x, pos.y).setDepth(depth + 0.5);
     }
-    this.ballImage.setPosition(this.state.ball.pos.x, this.state.ball.pos.y);
+
+    const ball = this.animator.ball();
+    this.ballShadow.clear();
+    if (ball.airborne) drawBallShadow(this.ballShadow, ball.groundPos, ball.height);
+    this.ballImage
+      .setPosition(ball.pos.x, ball.pos.y)
+      .setScale(ball.scale)
+      .setDepth(ball.airborne ? 6000 : 5000);
 
     const g = this.overlay;
     g.clear();
     const holderId = this.state.ball.holder;
     const holder = holderId === null ? null : this.state.players[holderId];
-    if (holder) drawRing(g, holder.pos);
+    const holderPos = holder ? (this.animator.player(holder.id)?.pos ?? holder.pos) : null;
+    if (holderPos) drawRing(g, holderPos);
 
     if (this.state.phase === "tipoff") {
       drawChargeBar(g, { x: 100, y: 190 }, tipoffProgress(this.time.now), TIPOFF_BANDS, 120);
       return;
     }
     const charge = this.gesture.chargeAt(this.time.now);
-    if (charge !== null && this.state.phase === "playing" && holder && holder.team === this.state.userTeam) {
+    if (charge !== null && this.state.phase === "playing" && holder && holderPos && holder.team === this.state.userTeam) {
       const bands = zoneBands(dist(holder.pos, attackBasket(holder.team)));
-      drawChargeBar(g, { x: holder.pos.x - 30, y: holder.pos.y - 34 }, charge, bands);
+      drawChargeBar(g, { x: holderPos.x - 30, y: holderPos.y - 34 }, charge, bands);
     }
   }
 }

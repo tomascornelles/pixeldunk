@@ -184,3 +184,10 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: cada turno da 5 s para decidir y cada posesión dura 24 s reales, hasta el tiro o cambio de balón.
 - Decisión: la flecha de saque rebota entre los extremos.
 - Corrección 0.12.1: si falla un robo, avanza una casilla el portador rival; todos se recolocan salvo el defensor que intentó robar.
+
+## Actualización 0.13.0
+
+- Decisión: la interpolación visual vive en `src/render/motion.ts` (`MatchAnimator`) sin modificar la lógica pura de `src/game/`.
+- Jugadores: transición `easeOutCubic` de 200 ms entre casillas con un salto sutil de 3 px.
+- Balón: arco parabólico con escala y sombra en pases y tiros; transición suave de 160 ms en cambios de portador sin vuelo (robos, rebotes, saque de fondo o expiración de posesión).
+- En cambio de cuarto o reinicio se hace `snap` inmediato a las posiciones iniciales.

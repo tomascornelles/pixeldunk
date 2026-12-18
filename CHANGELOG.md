@@ -1,6 +1,13 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.13.0] - 2026-12-18
+
+### Añadido
+- Transiciones animadas para cada movimiento de jugador (interpolación suave con pequeño salto entre casillas).
+- Animación del balón en pases, tiros (arco parabólico, escala y sombra en la pista), robos, rebotes y saques de fondo.
+- El anillo de posesión y la barra de tiro siguen la posición visual del jugador durante la transición.
+
 ## [0.12.1] - 2026-12-18
 
 ### Corregido
