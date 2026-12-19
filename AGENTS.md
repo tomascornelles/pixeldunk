@@ -252,3 +252,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 
 - Decisión: la camiseta de la equipación activa se muestra dentro del botón con el nombre del equipo en la configuración de temporada.
 - Decisión: las secciones de la configuración de temporada mantienen 24 px de separación.
+
+## Actualización 0.34.0
+
+- Decisión: las tres equipaciones se muestran dentro del control visual del equipo, junto al nombre, y cada una sigue siendo seleccionable.

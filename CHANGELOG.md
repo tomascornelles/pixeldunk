@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.34.0] - 2026-12-19
+
+### Cambiado
+- Las tres opciones de camiseta quedan dentro del control visual del equipo, junto a su nombre.
+
 ## [0.33.0] - 2026-12-19
 
 ### Cambiado
