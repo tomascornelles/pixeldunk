@@ -1,7 +1,7 @@
 import { COURT, RULES, THREE_POINT_RADIUS } from "../core/constants";
-import { GRID, cellAt, cellCenter, cellDistance } from "../core/grid";
-import { dist, lerp, type Vec2 } from "../core/geometry";
-import { resolveAiTurn } from "./ai";
+import { GRID, cellAt, cellCenter, cellDistance, sign } from "../core/grid";
+import { clamp, dist, lerp, type Vec2 } from "../core/geometry";
+import { movePlayerOneCell, resolveAiTurn } from "./ai";
 import { completePendingAiResponse, expireUserTurn } from "./turns";
 import { recordPlayEvent, type Ball, type BallFlight, type MatchConfig, type MatchState, type Player, type TeamId } from "./model";
 import { attackBasket, nearestPlayer, opponentOf, playersOf } from "./queries";
@@ -121,6 +121,7 @@ export function stepMatch(state: MatchState, dt: number, rng: () => number): voi
 
   const hadFlight = state.ball.flight !== null;
   const scoreBeforeFlight = { ...state.score };
+  tryInterceptFlight(state);
   updateBall(state, dt);
   if (hadFlight && !state.ball.flight) {
     completePendingAiResponse(state, rng);
@@ -158,6 +159,18 @@ function updateBall(state: MatchState, dt: number): void {
 }
 
 function land(state: MatchState, flight: BallFlight): void {
+  if (flight.interceptedBy !== undefined) {
+    const defender = state.players[flight.interceptedBy];
+    state.ball.holder = defender.id;
+    state.ball.pos = { ...defender.pos };
+    state.ball.lastPasser = null;
+    state.possessionTeam = defender.team;
+    state.shotClockSeconds = RULES.possessionSeconds;
+    state.decisionSeconds = RULES.decisionSeconds;
+    recordPlayEvent(state, "steal", defender.team, defender.pos);
+    return;
+  }
+
   if (flight.kind === "pass" && flight.targetPlayer !== null) {
     const receiver = state.players[flight.targetPlayer];
     state.ball.holder = receiver.id;
@@ -180,6 +193,64 @@ function land(state: MatchState, flight: BallFlight): void {
     return;
   }
 
+}
+
+/** Un defensor puede anticipar el pase o meterse en la línea de tiro durante el vuelo. */
+function tryInterceptFlight(state: MatchState): void {
+  const flight = state.ball.flight;
+  if (!flight || flight.interceptionChecked || flight.blocked) return;
+  const end = flight.targetPlayer === null ? flight.target : state.players[flight.targetPlayer].pos;
+  const defenders = playersOf(state, opponentOf(flight.team))
+    .map((player) => ({ player, projection: projectToSegment(player.pos, flight.from, end) }))
+    .sort((a, b) => a.projection.distance - b.projection.distance);
+
+  let interception: { player: Player; projection: { point: Vec2; progress: number; distance: number } } | undefined;
+  for (const candidate of defenders) {
+    if (candidate.projection.distance <= RULES.interceptionRadius) {
+      interception = candidate;
+      break;
+    }
+
+    const playerCell = cellAt(candidate.player.pos);
+    const targetCell = cellAt(candidate.projection.point);
+    if (cellDistance(playerCell, targetCell) > 1) continue;
+    const dc = sign(targetCell.col - playerCell.col);
+    const dr = sign(targetCell.row - playerCell.row);
+    if (!movePlayerOneCell(state, candidate.player, dc, dr)) continue;
+    const projection = projectToSegment(candidate.player.pos, flight.from, end);
+    if (projection.distance <= RULES.interceptionRadius) {
+      interception = { player: candidate.player, projection };
+      break;
+    }
+  }
+
+  if (!interception) {
+    state.ball.flight = { ...flight, interceptionChecked: true };
+    return;
+  }
+
+  const impactProgress = Math.max(0.08, interception.projection.progress);
+  state.ball.flight = {
+    ...flight,
+    target: interception.projection.point,
+    targetPlayer: null,
+    duration: Math.max(0.08, flight.duration * impactProgress),
+    interceptionChecked: true,
+    ...(flight.kind === "pass"
+      ? { interceptedBy: interception.player.id }
+      : { blocked: true, made: false }),
+  };
+}
+
+function projectToSegment(point: Vec2, from: Vec2, to: Vec2): { point: Vec2; progress: number; distance: number } {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const progress = lengthSquared === 0
+    ? 0
+    : clamp(((point.x - from.x) * dx + (point.y - from.y) * dy) / lengthSquared, 0, 1);
+  const projected = { x: from.x + dx * progress, y: from.y + dy * progress };
+  return { point: projected, progress, distance: dist(point, projected) };
 }
 
 /** Tras anotar, el equipo se coloca alrededor del aro que defenderá en la siguiente posesión. */

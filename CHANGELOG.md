@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.28.0] - 2026-12-19
+
+### Añadido
+- Los defensores pueden interceptar pases o tiros si ya ocupan la trayectoria o alcanzan una casilla de ella durante el vuelo.
+
 ## [0.27.0] - 2026-12-19
 
 ### Añadido

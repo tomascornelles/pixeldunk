@@ -29,6 +29,8 @@ export interface BallFlight {
   /** Puntos si el tiro entra: 2 dentro del arco, 3 fuera. */
   readonly points: number;
   readonly blocked?: boolean;
+  readonly interceptedBy?: number;
+  readonly interceptionChecked?: boolean;
 }
 
 export interface Ball {

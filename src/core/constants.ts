@@ -31,6 +31,7 @@ export const RULES = {
   stealChance: 0.4,
   blockChance: 0.3,
   blockRangeCells: 1,
+  interceptionRadius: 17,
   tapMaxMs: 250,
   movementThreshold: 18,
   playerTapRadius: 24,

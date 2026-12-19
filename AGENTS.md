@@ -230,3 +230,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: el fallo de robo intercambia posiciones solo si el defensor ocupa la casilla de avance del portador; en otro caso el atacante avanza y el defensor queda atrás.
 - Decisión: un defensor adyacente puede taponar un tiro con 30 % de probabilidad; el balón queda suelto y se disputa el rebote.
 - Decisión: robos y tapones muestran avisos flotantes «¡ROBO!» y «¡TAPÓN!» sin alterar el marcador.
+
+## Actualización 0.28.0
+
+- Decisión: un defensor puede interceptar un pase o taponar un tiro si está en la trayectoria o puede alcanzar una casilla de ella durante el vuelo.
