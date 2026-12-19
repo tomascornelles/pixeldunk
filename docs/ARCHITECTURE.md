@@ -30,6 +30,8 @@ docs/             Documentación del proyecto.
 
 `game/season.ts` genera el calendario por conferencia, calcula la clasificación, resuelve los cuadros de playoffs y persiste la temporada activa en `localStorage`. Los partidos ajenos al equipo elegido se simulan; los del usuario usan el motor normal.
 
+`ui/icons.ts` centraliza los iconos como SVG inline, evitando depender de glifos de sistema o assets remotos.
+
 ## Estrategia offline
 
 - `sw.js` intenta siempre red (`cache: "no-store"`), guarda la respuesta en caché y solo sirve caché si no hay conexión.

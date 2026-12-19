@@ -16,6 +16,7 @@ import {
   type SeasonState,
 } from "../game/season";
 import { mountGame } from "./game-screen";
+import { icon } from "./icons";
 
 let teams: TeamInfo[] = [];
 let season: SeasonState | null = loadSeason();
@@ -43,15 +44,15 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
       <img class="logo" src="assets/logo.png" alt="" width="160" height="160" />
       <h1 id="title">PixelDunk</h1>
       <div class="home-actions">
-        <button type="button" class="mode-button" data-action="play">🏀 <span>Partido</span></button>
-        <button type="button" class="mode-button" data-action="season">${season ? "▶" : "🏆"} <span>${season ? "Continuar temporada" : "Temporada"}</span></button>
+        <button type="button" class="mode-button" data-action="play">${icon("ball", 26)} <span>Partido</span></button>
+        <button type="button" class="mode-button" data-action="season">${icon(season ? "play" : "trophy", 24)} <span>${season ? "Continuar temporada" : "Temporada"}</span></button>
       </div>
       <button type="button" class="btn btn-ghost update-button" data-action="update" aria-label="Buscar actualización">
-        <span class="update-icon" aria-hidden="true">⟳</span>
+        <span class="update-icon">${icon("refresh", 26)}</span>
       </button>
       <p class="version">v${APP_VERSION}</p>
       <dialog class="status-dialog" aria-labelledby="status-title">
-        <div class="status-mark" data-status-mark aria-hidden="true">⟳</div>
+        <div class="status-mark" data-status-mark>${icon("refresh", 36)}</div>
         <h2 id="status-title" data-status-title>Buscando actualización</h2>
         <p data-status-message role="status" aria-live="polite">Conectando…</p>
         <button type="button" class="btn btn-secondary status-close" data-action="close-status">Cerrar</button>
@@ -74,7 +75,7 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
     const mark = root.querySelector<HTMLElement>("[data-status-mark]");
     const title = root.querySelector<HTMLElement>("[data-status-title]");
     const message = root.querySelector<HTMLElement>("[data-status-message]");
-    if (mark) mark.textContent = "⟳";
+     if (mark) mark.innerHTML = icon("refresh", 36);
     if (title) title.textContent = "Buscando actualización";
     if (message) message.textContent = "Conectando…";
     dialog?.showModal();
@@ -87,7 +88,7 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
       } else {
         updateButton.dataset.state = "current";
         updateButton.setAttribute("aria-label", "Aplicación actualizada");
-        if (mark) mark.textContent = "✓";
+         if (mark) mark.innerHTML = icon("check", 36);
         if (title) title.textContent = "Todo actualizado";
         if (message) message.textContent = "Ya tienes la última versión.";
         updateButton.disabled = false;
@@ -95,7 +96,7 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
     } catch {
       updateButton.dataset.state = "error";
       updateButton.setAttribute("aria-label", "No se pudo buscar actualización");
-      if (mark) mark.textContent = "!";
+       if (mark) mark.innerHTML = icon("alert", 36);
       if (title) title.textContent = "Sin conexión";
       if (message) message.textContent = "No se pudo comprobar si hay una versión nueva.";
       updateButton.disabled = false;
@@ -120,8 +121,8 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       </div>
       <p class="season-summary">10 partidos de conferencia · Top 8 a playoffs</p>
       <div class="btn-row">
-        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">⌂</button>
-        <button type="button" class="btn" data-action="start-season" aria-label="Empezar temporada">▶</button>
+        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
+        <button type="button" class="btn" data-action="start-season" aria-label="Empezar temporada">${icon("play", 26)}</button>
       </div>
     </section>`;
   root.onclick = (event: MouseEvent) => {
@@ -189,8 +190,8 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
         }).join("")}
       </section>
       <div class="btn-row">
-        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">⌂</button>
-        <button type="button" class="btn btn-ghost season-new" data-action="new-season" aria-label="Nueva temporada">＋</button>
+        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
+        <button type="button" class="btn btn-ghost season-new" data-action="new-season" aria-label="Nueva temporada">${icon("plus", 24)}</button>
       </div>
     </section>`;
   root.onclick = (event: MouseEvent) => {
@@ -235,7 +236,7 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
     root.innerHTML = `
       <section class="setup">
         <p class="empty">⚠</p>
-        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">⌂</button>
+         <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
       </section>`;
     root.onclick = (event: MouseEvent) => {
       if ((event.target as HTMLElement).closest('[data-action="back"]')) showHome(root, canvasHost);
@@ -260,12 +261,12 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
   root.innerHTML = `
     <section class="setup" aria-label="Configuración del partido">
       <div class="option-row" role="group" aria-label="Minutos por cuarto">
-        <span class="option-icon" aria-hidden="true">⏱</span>
+        <span class="option-icon">${icon("timer", 24)}</span>
         ${MATCH_OPTIONS.quarterMinutes.map((m) => chip(m, m === minutes, "minutes")).join("")}
       </div>
       <div class="quarter-settings">
       <div class="option-row" role="group" aria-label="Número de cuartos">
-        <span class="option-icon" aria-hidden="true">🏀</span>
+        <span class="option-icon">${icon("ball", 24)}</span>
         ${MATCH_OPTIONS.quarterCounts.map((q) => chip(q, q === config.quarters, "quarters")).join("")}
       </div>
       <label class="overtime-toggle">
@@ -276,11 +277,11 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
       ${sideBlock("Tú", "homeTeam", "homeKit", config.homeTeamId, config.homeKit)}
       ${sideBlock("Rival", "awayTeam", "awayKit", config.awayTeamId, config.awayKit)}
       <button type="button" class="random-teams-button" data-action="random-teams" aria-label="Elegir otros dos equipos al azar">
-        <span aria-hidden="true">🔀</span> Cambiar equipos al azar
+        ${icon("shuffle", 18)} Cambiar equipos al azar
       </button>
       <div class="btn-row">
-        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">⌂</button>
-        <button type="button" class="btn" data-action="start" aria-label="Empezar partido">▶</button>
+        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
+        <button type="button" class="btn" data-action="start" aria-label="Empezar partido">${icon("play", 26)}</button>
       </div>
       <dialog class="team-dialog" aria-labelledby="team-dialog-title">
         <div class="team-dialog-head">

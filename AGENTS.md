@@ -205,3 +205,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: cada equipo juega 10 partidos contra rivales de su conferencia; el resto de resultados se simula.
 - Decisión: los 8 mejores de cada conferencia entran en playoffs de eliminación directa y los campeones disputan una final NBA.
 - Limitación: el progreso de partido en curso no se persiste; solo se guarda al completar cada encuentro.
+
+## Actualización 0.23.0
+
+- Decisión: los iconos de acciones y controles son SVG inline definidos en `src/ui/icons.ts`.

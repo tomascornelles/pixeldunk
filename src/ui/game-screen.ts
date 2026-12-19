@@ -3,6 +3,7 @@ import { RULES } from "../core/constants";
 import { formatClock } from "../core/format";
 import type { MatchConfig } from "../game/model";
 import { GameScene, type MatchView } from "../render/GameScene";
+import { icon } from "./icons";
 
 /** Monta el partido: escena de Phaser y controles HTML encima. Devuelve la función de limpieza. */
 export function mountGame(
@@ -40,24 +41,24 @@ export function mountGame(
           <span class="away-score board-score" data-field="away">0</span>
         </div>
       </div>
-      <button type="button" class="btn btn-secondary" data-action="pause" aria-label="Pausa">❚❚</button>
+      <button type="button" class="btn btn-secondary" data-action="pause" aria-label="Pausa">${icon("pause", 24)}</button>
     </header>
     <p class="controls-hint" data-field="controls-hint" aria-live="polite"></p>
     <div class="overlay" data-field="pause" hidden>
       <div class="btn-row">
-        <button type="button" class="btn" data-action="resume" aria-label="Reanudar">▶</button>
-        <button type="button" class="btn btn-ghost" data-action="exit" aria-label="Salir al inicio">⌂</button>
+        <button type="button" class="btn" data-action="resume" aria-label="Reanudar">${icon("play", 24)}</button>
+        <button type="button" class="btn btn-ghost" data-action="exit" aria-label="Salir al inicio">${icon("home", 24)}</button>
       </div>
     </div>
     <div class="overlay" data-field="break" hidden>
       <p class="score-line" data-field="break-score">0 – 0</p>
-      <button type="button" class="btn" data-action="next" aria-label="Siguiente cuarto">▶</button>
+      <button type="button" class="btn" data-action="next" aria-label="Siguiente cuarto">${icon("play", 24)}</button>
     </div>
     <div class="overlay" data-field="end" hidden>
       <p class="score-line" data-field="end-score">0 – 0</p>
       <div class="btn-row">
-        <button type="button" class="btn" data-action="replay" aria-label="Repetir" ${onFinished ? "hidden" : ""}>↻</button>
-        <button type="button" class="btn btn-ghost" data-action="exit" aria-label="Salir al inicio">⌂</button>
+        <button type="button" class="btn" data-action="replay" aria-label="Repetir" ${onFinished ? "hidden" : ""}>${icon("refresh", 24)}</button>
+        <button type="button" class="btn btn-ghost" data-action="exit" aria-label="Salir al inicio">${icon("home", 24)}</button>
       </div>
     </div>`;
 

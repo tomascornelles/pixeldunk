@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.23.0] - 2026-12-19
+
+### Cambiado
+- Los controles y acciones de la interfaz usan iconos SVG inline en lugar de glifos y emojis.
+
 ## [0.22.0] - 2026-12-19
 
 ### Añadido
