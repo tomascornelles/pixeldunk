@@ -1,6 +1,6 @@
 // Service worker de PixelDunk. Estrategia network-first:
 // intenta siempre la versión online y usa la caché solo si no hay red.
-const CACHE = "pixeldunk-cache-v0.28.1";
+const CACHE = "pixeldunk-cache-v0.28.2";
 const PRECACHE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/assets/logo.png"];
 
 self.addEventListener("install", (event) => {

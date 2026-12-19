@@ -1,14 +1,14 @@
 import { COURT, RULES, THREE_POINT_RADIUS, TIPOFF } from "../core/constants";
 import { dist, type Vec2 } from "../core/geometry";
 import { cellAt, cellDistance, isAdjacent } from "../core/grid";
-import type { BallFlight, MatchState } from "./model";
+import type { BallFlightInput, MatchState } from "./model";
 import { recordPlayEvent } from "./model";
 import { attackBasket, nearestPlayer, opponentOf, playersOf } from "./queries";
 import { resolveShot, type ShotResult } from "./shot";
 
 const CENTER: Vec2 = { x: COURT.width / 2, y: COURT.height / 2 };
 
-export function startFlight(state: MatchState, flight: Omit<BallFlight, "from" | "elapsed">): void {
+export function startFlight(state: MatchState, flight: BallFlightInput): void {
   if (state.possessionTeam !== flight.team) {
     state.possessionTeam = flight.team;
     state.shotClockSeconds = RULES.possessionSeconds;

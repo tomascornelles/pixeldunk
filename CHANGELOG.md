@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.28.2] - 2026-12-19
+
+### Corregido
+- El tipo de vuelo separa los pases de los tiros; solo un tiro puede generar un tapón. Interceptar un pase se registra siempre como robo.
+
 ## [0.28.1] - 2026-12-19
 
 ### Corregido

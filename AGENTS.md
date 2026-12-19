@@ -239,3 +239,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 
 - Corrección: el equipo defensivo conserva la posición del deslizamiento durante la respuesta inmediata de la IA.
 - Corrección: el canvas bloquea gestos nativos del navegador durante el juego y recibe liberación del puntero fuera del canvas.
+
+## Actualización 0.28.2
+
+- Decisión: el modelo tipado separa vuelos de pase y de tiro; solo los tiros admiten tapón, las intercepciones de pase son robos.

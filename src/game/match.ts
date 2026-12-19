@@ -159,22 +159,23 @@ function updateBall(state: MatchState, dt: number): void {
 }
 
 function land(state: MatchState, flight: BallFlight): void {
-  if (flight.interceptedBy !== undefined) {
-    const defender = state.players[flight.interceptedBy];
-    state.ball.holder = defender.id;
-    state.ball.pos = { ...defender.pos };
-    state.ball.lastPasser = null;
-    state.possessionTeam = defender.team;
-    state.shotClockSeconds = RULES.possessionSeconds;
-    state.decisionSeconds = RULES.decisionSeconds;
-    recordPlayEvent(state, "steal", defender.team, defender.pos);
-    return;
-  }
-
-  if (flight.kind === "pass" && flight.targetPlayer !== null) {
-    const receiver = state.players[flight.targetPlayer];
-    state.ball.holder = receiver.id;
-    state.ball.pos = { ...receiver.pos };
+  if (flight.kind === "pass") {
+    if (flight.interceptedBy !== undefined) {
+      const defender = state.players[flight.interceptedBy];
+      state.ball.holder = defender.id;
+      state.ball.pos = { ...defender.pos };
+      state.ball.lastPasser = null;
+      state.possessionTeam = defender.team;
+      state.shotClockSeconds = RULES.possessionSeconds;
+      state.decisionSeconds = RULES.decisionSeconds;
+      recordPlayEvent(state, "steal", defender.team, defender.pos);
+      return;
+    }
+    if (flight.targetPlayer !== null) {
+      const receiver = state.players[flight.targetPlayer];
+      state.ball.holder = receiver.id;
+      state.ball.pos = { ...receiver.pos };
+    }
     return;
   }
 
@@ -189,7 +190,9 @@ function land(state: MatchState, flight: BallFlight): void {
     state.ball.pos = reboundSpot(state, flight);
     state.ball.lastPasser = null;
     state.possessionTeam = null;
-    if (flight.blocked) recordPlayEvent(state, "block", opponentOf(flight.team), state.ball.pos);
+    if (flight.kind === "shot" && flight.blocked) {
+      recordPlayEvent(state, "block", opponentOf(flight.team), state.ball.pos);
+    }
     return;
   }
 
@@ -198,7 +201,7 @@ function land(state: MatchState, flight: BallFlight): void {
 /** Un defensor puede anticipar el pase o meterse en la línea de tiro durante el vuelo. */
 function tryInterceptFlight(state: MatchState): void {
   const flight = state.ball.flight;
-  if (!flight || flight.interceptionChecked || flight.blocked) return;
+  if (!flight || flight.interceptionChecked || (flight.kind === "shot" && flight.blocked)) return;
   const end = flight.targetPlayer === null ? flight.target : state.players[flight.targetPlayer].pos;
   const defenders = playersOf(state, opponentOf(flight.team))
     .map((player) => ({ player, projection: projectToSegment(player.pos, flight.from, end) }))
@@ -230,16 +233,25 @@ function tryInterceptFlight(state: MatchState): void {
   }
 
   const impactProgress = Math.max(0.08, interception.projection.progress);
-  state.ball.flight = {
-    ...flight,
-    target: interception.projection.point,
-    targetPlayer: null,
-    duration: Math.max(0.08, flight.duration * impactProgress),
-    interceptionChecked: true,
-    ...(flight.kind === "pass"
-      ? { interceptedBy: interception.player.id }
-      : { blocked: true, made: false }),
-  };
+  if (flight.kind === "pass") {
+    state.ball.flight = {
+      ...flight,
+      target: interception.projection.point,
+      targetPlayer: null,
+      duration: Math.max(0.08, flight.duration * impactProgress),
+      interceptionChecked: true,
+      interceptedBy: interception.player.id,
+    };
+  } else {
+    state.ball.flight = {
+      ...flight,
+      target: interception.projection.point,
+      duration: Math.max(0.08, flight.duration * impactProgress),
+      interceptionChecked: true,
+      blocked: true,
+      made: false,
+    };
+  }
 }
 
 function projectToSegment(point: Vec2, from: Vec2, to: Vec2): { point: Vec2; progress: number; distance: number } {

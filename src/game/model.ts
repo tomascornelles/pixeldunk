@@ -17,21 +17,33 @@ export interface Player {
 
 export type FlightKind = "pass" | "shot";
 
-export interface BallFlight {
-  readonly kind: FlightKind;
+interface BallFlightBase {
   readonly team: TeamId;
   readonly from: Vec2;
   readonly target: Vec2;
-  readonly targetPlayer: number | null;
   elapsed: number;
   readonly duration: number;
   readonly made: boolean;
   /** Puntos si el tiro entra: 2 dentro del arco, 3 fuera. */
   readonly points: number;
-  readonly blocked?: boolean;
-  readonly interceptedBy?: number;
   readonly interceptionChecked?: boolean;
 }
+
+export interface PassFlight extends BallFlightBase {
+  readonly kind: "pass";
+  readonly targetPlayer: number | null;
+  readonly interceptedBy?: number;
+}
+
+export interface ShotFlight extends BallFlightBase {
+  readonly kind: "shot";
+  readonly targetPlayer: null;
+  /** Solo un tiro puede ser taponado. */
+  readonly blocked?: boolean;
+}
+
+export type BallFlight = PassFlight | ShotFlight;
+export type BallFlightInput<T = BallFlight> = T extends BallFlight ? Omit<T, "from" | "elapsed"> : never;
 
 export interface Ball {
   pos: Vec2;
