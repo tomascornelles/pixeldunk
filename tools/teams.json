@@ -44,12 +44,14 @@
   {
     "id": "nba-detroit-pistons",
     "name": "Detroit Pistons",
-    "color": "#c8102e"
+    "color": "#1d42ba",
+    "accent": "#c8102e"
   },
   {
     "id": "nba-golden-state-warriors",
     "name": "Golden State Warriors",
-    "color": "#1d428a"
+    "color": "#1d428a",
+    "accent": "#ffc72c"
   },
   {
     "id": "nba-houston-rockets",
@@ -101,12 +103,14 @@
   {
     "id": "nba-new-york-knicks",
     "name": "New York Knicks",
-    "color": "#006bb6"
+    "color": "#006bb6",
+    "accent": "#f58426"
   },
   {
     "id": "nba-oklahoma-city-thunder",
     "name": "Oklahoma City Thunder",
-    "color": "#007ac1"
+    "color": "#007ac1",
+    "accent": "#ef3b24"
   },
   {
     "id": "nba-orlando-magic",
@@ -116,7 +120,8 @@
   {
     "id": "nba-philadelphia-76ers",
     "name": "Philadelphia 76ers",
-    "color": "#006bb6"
+    "color": "#006bb6",
+    "accent": "#ed174c"
   },
   {
     "id": "nba-phoenix-suns",
@@ -146,7 +151,7 @@
   {
     "id": "nba-utah-jazz",
     "name": "Utah Jazz",
-    "color": "#002b5c"
+    "color": "#635b9a"
   },
   {
     "id": "nba-washington-wizards",

@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.34.4] - 2026-12-19
+
+### Corregido
+- Se actualizan las paletas de 76ers, Knicks, Warriors, Jazz, Thunder y Pistons.
+
 ## [0.34.3] - 2026-12-19
 
 ### Cambiado

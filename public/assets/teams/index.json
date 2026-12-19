@@ -47,7 +47,7 @@
   {
     "id": "nba-golden-state-warriors",
     "name": "Golden State Warriors",
-    "accent": "#1d428a"
+    "accent": "#ffc72c"
   },
   {
     "id": "nba-houston-rockets",
@@ -97,12 +97,12 @@
   {
     "id": "nba-new-york-knicks",
     "name": "New York Knicks",
-    "accent": "#006bb6"
+    "accent": "#f58426"
   },
   {
     "id": "nba-oklahoma-city-thunder",
     "name": "Oklahoma City Thunder",
-    "accent": "#007ac1"
+    "accent": "#ef3b24"
   },
   {
     "id": "nba-orlando-magic",
@@ -112,7 +112,7 @@
   {
     "id": "nba-philadelphia-76ers",
     "name": "Philadelphia 76ers",
-    "accent": "#006bb6"
+    "accent": "#ed174c"
   },
   {
     "id": "nba-phoenix-suns",
@@ -142,7 +142,7 @@
   {
     "id": "nba-utah-jazz",
     "name": "Utah Jazz",
-    "accent": "#002b5c"
+    "accent": "#635b9a"
   },
   {
     "id": "nba-washington-wizards",
