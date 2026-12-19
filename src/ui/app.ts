@@ -21,6 +21,10 @@ import { icon } from "./icons";
 let teams: TeamInfo[] = [];
 let season: SeasonState | null = loadSeason();
 let activeSeasonGame: SeasonGame | null = null;
+type ScreenRender = () => void;
+const screenHistory: ScreenRender[] = [];
+let currentScreen: ScreenRender | null = null;
+let currentScreenCleanup: (() => void) | null = null;
 let config: MatchConfig = {
   quarterSeconds: DEFAULT_MATCH.quarterMinutes * 60,
   quarters: DEFAULT_MATCH.quarters,
@@ -34,7 +38,40 @@ let config: MatchConfig = {
 /** Raíz de la interfaz: inicio, configuración y partido. */
 export async function mountApp(root: HTMLElement, canvasHost: HTMLElement): Promise<void> {
   teams = await loadTeamIndex().catch(() => []);
+  screenHistory.length = 0;
+  currentScreenCleanup = null;
+  currentScreen = () => showHome(root, canvasHost);
+  history.replaceState({ pixelDunk: true, root: true }, "");
+  history.pushState({ pixelDunk: true, root: true }, "");
+  window.addEventListener("popstate", () => {
+    if (screenHistory.length === 0) {
+      history.pushState({ pixelDunk: true, root: true }, "");
+      return;
+    }
+    currentScreenCleanup?.();
+    currentScreenCleanup = null;
+    currentScreen = screenHistory.pop() ?? null;
+    currentScreen?.();
+  });
   showHome(root, canvasHost);
+}
+
+function navigateTo(render: ScreenRender, replaceCurrent = false): void {
+  if (replaceCurrent) {
+    currentScreenCleanup?.();
+    currentScreenCleanup = null;
+    history.replaceState({ pixelDunk: true }, "");
+  } else {
+    if (currentScreen) screenHistory.push(currentScreen);
+    history.pushState({ pixelDunk: true }, "");
+  }
+  currentScreen = render;
+  render();
+}
+
+function navigateBack(): void {
+  if (screenHistory.length > 0) history.back();
+  else history.pushState({ pixelDunk: true, root: true }, "");
 }
 
 function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
@@ -62,9 +99,9 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
       </dialog>
     </section>`;
 
-  root.querySelector<HTMLButtonElement>('[data-action="play"]')?.addEventListener("click", () => showSetup(root, canvasHost, true));
-  root.querySelector<HTMLButtonElement>('[data-action="continue-season"]')?.addEventListener("click", () => showSeasonHub(root, canvasHost));
-  root.querySelector<HTMLButtonElement>('[data-action="new-season"]')?.addEventListener("click", () => showSeasonSetup(root, canvasHost));
+  root.querySelector<HTMLButtonElement>('[data-action="play"]')?.addEventListener("click", () => navigateTo(() => showSetup(root, canvasHost, true)));
+  root.querySelector<HTMLButtonElement>('[data-action="continue-season"]')?.addEventListener("click", () => navigateTo(() => showSeasonHub(root, canvasHost)));
+  root.querySelector<HTMLButtonElement>('[data-action="new-season"]')?.addEventListener("click", () => navigateTo(() => showSeasonSetup(root, canvasHost)));
 
   const updateButton = root.querySelector<HTMLButtonElement>('[data-action="update"]');
   updateButton?.addEventListener("click", async () => {
@@ -142,7 +179,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       </div>
       <p class="season-summary">10 partidos de conferencia · Top 8 a playoffs</p>
       <div class="btn-row">
-        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
+        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Inicio">${icon("home", 26)}</button>
         <button type="button" class="btn" data-action="start-season" aria-label="Empezar temporada">${icon("play", 26)}</button>
       </div>
       <dialog class="team-dialog" aria-labelledby="season-team-dialog-title">
@@ -175,7 +212,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
     });
     activeSeasonGame = advanceSeason(season);
     saveSeason(season);
-    showSeasonHub(root, canvasHost);
+    navigateTo(() => showSeasonHub(root, canvasHost));
   };
   root.onclick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
@@ -225,7 +262,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       root.querySelector<HTMLDialogElement>(".confirm-dialog")?.close();
       startSeason();
     } else if (target.closest('[data-action="back"]')) {
-      showHome(root, canvasHost);
+      navigateBack();
     }
   };
   root.onchange = (event: Event) => {
@@ -263,9 +300,6 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
       <p class="season-record">${record.wins}<small> V</small> · ${record.losses}<small> D</small></p>
       ${activeSeasonGame ? `<p class="season-next">Siguiente: <strong>${opponent?.name ?? "Rival"}</strong><span class="game-location">${isHomeGame ? "Local" : "Visitante"}</span></p>` : `<p class="season-next">${season.phase === "complete" ? "¡Temporada completada!" : "Preparando siguiente fase…"}</p>`}
       <p class="season-summary">${record.played} / 10 partidos de fase regular</p>
-      <button type="button" class="btn btn-secondary season-continue" data-action="season-game" ${activeSeasonGame ? "" : "disabled"}>
-        ${season.phase === "complete" ? "Temporada terminada" : season.activeMatch ? "Continuar partido" : season.phase === "regular" ? "Jugar partido" : "Jugar siguiente"}
-      </button>
       <section class="season-standings" aria-label="Clasificación ${conference}">
         <h3>Conferencia ${conference}</h3>
         ${standings(season, conference).map((entry, index) => {
@@ -274,15 +308,16 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
         }).join("")}
       </section>
       <div class="btn-row">
-        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
-        <button type="button" class="btn btn-ghost season-new" data-action="new-season" aria-label="Nueva temporada">${icon("plus", 24)}</button>
+        <button type="button" class="btn btn-ghost" data-action="back" aria-label="Inicio">${icon("home", 26)}</button>
+        <button type="button" class="btn btn-secondary season-continue" data-action="season-game" ${activeSeasonGame ? "" : "disabled"}>
+          ${season.phase === "complete" ? "Temporada terminada" : season.activeMatch ? "Continuar partido" : season.phase === "regular" ? "Jugar partido" : "Jugar siguiente"}
+        </button>
       </div>
     </section>`;
   root.onclick = (event: MouseEvent) => {
     const action = (event.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;
-    if (action === "back") showHome(root, canvasHost);
-    else if (action === "new-season") showSeasonSetup(root, canvasHost);
-    else if (action === "season-game" && activeSeasonGame) showSeasonGame(root, canvasHost, activeSeasonGame);
+    if (action === "back") navigateTo(() => showHome(root, canvasHost));
+    else if (action === "season-game" && activeSeasonGame) navigateTo(() => showSeasonGame(root, canvasHost, activeSeasonGame!));
   };
 }
 
@@ -309,42 +344,44 @@ function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: Season
         season.kit = userIsHome ? selectedConfig.homeKit : selectedConfig.awayKit;
         saveSeason(season);
       }
-      mountGame(
-        root,
-        canvasHost,
-        selectedConfig,
-        teamNames,
-        () => showSeasonHub(root, canvasHost),
-        (score) => {
-          if (!season) return;
-          recordSeasonGame(season, game.id, score.home, score.away);
-          season.activeMatch = undefined;
-          activeSeasonGame = advanceSeason(season);
-          saveSeason(season);
-        },
-        userIsHome ? "home" : "away",
-        season?.activeMatch,
-        (state) => {
-          if (!season) return;
-          season.activeMatch = state;
-          saveSeason(season);
-        },
-      );
+      navigateTo(() => {
+        currentScreenCleanup = mountGame(
+          root,
+          canvasHost,
+          selectedConfig,
+          teamNames,
+          navigateBack,
+          (score) => {
+            if (!season) return;
+            recordSeasonGame(season, game.id, score.home, score.away);
+            season.activeMatch = undefined;
+            activeSeasonGame = advanceSeason(season);
+            saveSeason(season);
+          },
+          userIsHome ? "home" : "away",
+          season?.activeMatch,
+          (state) => {
+            if (!season) return;
+            season.activeMatch = state;
+            saveSeason(season);
+          },
+        );
+      }, true);
     },
     userIsHome ? "home" : "away",
-    () => showSeasonHub(root, canvasHost),
+    navigateBack,
   );
 }
 
 function showGame(root: HTMLElement, canvasHost: HTMLElement, matchConfig: MatchConfig = config): void {
   const homeTeam = teams.find((team) => team.id === matchConfig.homeTeamId);
   const awayTeam = teams.find((team) => team.id === matchConfig.awayTeamId);
-  mountGame(
+  currentScreenCleanup = mountGame(
     root,
     canvasHost,
     matchConfig,
     { home: homeTeam?.name ?? "Local", away: awayTeam?.name ?? "Visitante", homeAccent: homeTeam?.accent ?? "#c48a50" },
-    () => showHome(root, canvasHost),
+    navigateBack,
   );
 }
 
@@ -356,7 +393,7 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
          <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
       </section>`;
     root.onclick = (event: MouseEvent) => {
-      if ((event.target as HTMLElement).closest('[data-action="back"]')) showHome(root, canvasHost);
+      if ((event.target as HTMLElement).closest('[data-action="back"]')) navigateBack();
     };
     return;
   }
@@ -452,19 +489,19 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
     if (action === "start") {
       const home = teams.find((team) => team.id === config.homeTeamId);
       const away = teams.find((team) => team.id === config.awayTeamId);
-      showMatchup(
+      navigateTo(() => showMatchup(
         root,
         config,
         { home: home?.name ?? "Local", away: away?.name ?? "Visitante", homeAccent: home?.accent ?? "#c48a50" },
         (matchConfig) => {
           config = matchConfig;
-          showGame(root, canvasHost, matchConfig);
+          navigateTo(() => showGame(root, canvasHost, matchConfig), true);
         },
         "home",
-        () => showSetup(root, canvasHost),
-      );
+        navigateBack,
+      ));
     }
-    if (action === "back") showHome(root, canvasHost);
+    if (action === "back") navigateBack();
   };
 
   root.querySelector<HTMLInputElement>('[data-field="overtime"]')?.addEventListener("change", (event) => {

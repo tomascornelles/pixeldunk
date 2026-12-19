@@ -426,13 +426,13 @@ input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--primary)
 .season-heading p { margin: 4px 0 0; color: #dbe7f8; font-size: 13px; }
 .season-record { margin: 0; font: 400 42px/1 "Titan One", sans-serif; text-align: center; }
 .season-record small { font-size: 16px; }
-.season-continue { min-height: 58px; font-size: 19px; }
+.season-continue { min-width: 190px; min-height: 64px; padding: 0 18px; font-size: 18px; }
 .season-standings { width: min(94vw, 420px); max-height: min(38vh, 320px); overflow-y: auto; padding: 10px; border-radius: 14px; background: var(--surface); color: var(--ink); }
 .season-standings h3 { margin: 0 0 6px; font: 400 17px "Titan One", sans-serif; }
 .standing-row { display: grid; grid-template-columns: 24px 28px minmax(0, 1fr) 48px; gap: 6px; align-items: center; padding: 4px 8px; border-bottom: 1px solid #e5e7eb; font-size: 12px; }
 .standing-row img { width: 24px; height: 28px; object-fit: contain; image-rendering: pixelated; }
 .standing-row b { text-align: right; font-variant-numeric: tabular-nums; }
 .standing-row.is-user { background: #e8f7f3; font-weight: 700; }
-.season-new { min-width: 56px; min-height: 56px; font-size: 24px; }
 .season-hub .btn-row { margin-top: 0; }
+.season-hub .btn-row { gap: 14px; }
 .season-continue:disabled { opacity: .6; cursor: default; }

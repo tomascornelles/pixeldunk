@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.31.0] - 2026-12-19
+
+### Cambiado
+- El botón «Jugar partido» queda junto al botón de inicio en la parte inferior del hub de temporada; se elimina el botón «+».
+- El botón Atrás del navegador recorre las pantallas anteriores de la app y no cierra la aplicación.
+
 ## [0.30.0] - 2026-12-19
 
 ### Añadido

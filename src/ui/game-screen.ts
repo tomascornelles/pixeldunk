@@ -75,6 +75,7 @@ export function mountGame(
     if (element.textContent !== value) element.textContent = value;
   };
   let reportedFinished = false;
+  let cleanedUp = false;
 
   let lastSave = 0;
   const scene = new GameScene(config, teamNames.homeAccent, {
@@ -173,6 +174,8 @@ export function mountGame(
   window.addEventListener("pagehide", onPageHide);
 
   function cleanup(): void {
+    if (cleanedUp) return;
+    cleanedUp = true;
     root.removeEventListener("click", onClick);
     window.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onVisibilityChange);
