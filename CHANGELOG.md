@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.33.0] - 2026-12-19
+
+### Cambiado
+- La camiseta seleccionada aparece dentro del botón con el nombre del equipo.
+- Se establece un espacio de 24 px entre secciones de la configuración de temporada.
+
 ## [0.32.0] - 2026-12-19
 
 ### Cambiado

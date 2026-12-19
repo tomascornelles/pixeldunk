@@ -247,3 +247,8 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.28.3
 
 - Corrección: el pase que sigue al salto inicial se marca como no interceptable.
+
+## Actualización 0.33.0
+
+- Decisión: la camiseta de la equipación activa se muestra dentro del botón con el nombre del equipo en la configuración de temporada.
+- Decisión: las secciones de la configuración de temporada mantienen 24 px de separación.

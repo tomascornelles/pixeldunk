@@ -156,7 +156,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       <p class="season-team-label">Elige tu equipo</p>
       <div class="season-team-row">
         <button type="button" class="team-picker season-team-picker" data-action="choose-season-team" aria-label="Cambiar equipo">
-          <img src="assets/teams/${selectedTeamId}/icon.png" alt="" width="32" height="38" />
+          <img src="assets/teams/${selectedTeamId}/${selectedKit}.png" alt="" width="32" height="38" />
           <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
         </button>
         ${KITS.map((kit) => kitChip(selectedTeamId, kit, kit === selectedKit, "season-kit")).join("")}
@@ -232,7 +232,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       const name = root.querySelector<HTMLElement>("[data-season-team-name]");
       if (name) name.textContent = selectedTeam?.name ?? "";
       const teamShirt = root.querySelector<HTMLImageElement>(".season-team-picker img");
-      if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/icon.png`;
+       if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/${selectedKit}.png`;
       root.querySelectorAll<HTMLElement>('[data-action="select-season-team"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === teamOption));
       });
@@ -245,6 +245,8 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
     const kit = target.closest<HTMLElement>('[data-option="season-kit"]');
     if (kit) {
       selectedKit = (kit.dataset.value ?? "association") as Kit;
+      const teamShirt = root.querySelector<HTMLImageElement>(".season-team-picker img");
+      if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/${selectedKit}.png`;
       root.querySelectorAll<HTMLElement>('[data-option="season-kit"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === kit));
       });

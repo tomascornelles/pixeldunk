@@ -396,7 +396,7 @@ input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--primary)
   .matchup-kit-row .kit-chip { min-width: 38px; min-height: 44px; }
 }
 .season-title { margin: 0; font: 400 24px/1.1 "Titan One", sans-serif; text-align: center; }
-.season-setup { align-content: center; gap: 14px; }
+.season-setup { align-content: center; gap: 24px; }
 .season-setup .season-team-label, .season-setup .season-title { color: #fff; }
 .season-setup .season-summary { color: #dbe7f8; }
 .season-match-settings { display: grid; gap: 10px; }
