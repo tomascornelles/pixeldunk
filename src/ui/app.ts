@@ -156,13 +156,12 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       <p class="season-team-label">Elige tu equipo</p>
       <div class="season-team-row">
         <div class="team-picker season-team-picker">
-          <button type="button" class="season-team-name-button" data-action="choose-season-team" aria-label="Cambiar equipo">
-            <img class="season-team-featured-shirt" src="assets/teams/${selectedTeamId}/${selectedKit}.png" alt="" width="32" height="38" />
-            <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
-          </button>
           <div class="season-kit-options" role="group" aria-label="Equipación">
             ${KITS.map((kit) => kitChip(selectedTeamId, kit, kit === selectedKit, "season-kit")).join("")}
           </div>
+          <button type="button" class="season-team-name-button" data-action="choose-season-team" aria-label="Cambiar equipo">
+            <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
+          </button>
         </div>
       </div>
       <div class="season-match-settings" aria-label="Configuración de partidos">
@@ -235,9 +234,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       const selectedTeam = teams.find((team) => team.id === selectedTeamId);
       const name = root.querySelector<HTMLElement>("[data-season-team-name]");
       if (name) name.textContent = selectedTeam?.name ?? "";
-       const teamShirt = root.querySelector<HTMLImageElement>(".season-team-featured-shirt");
-       if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/${selectedKit}.png`;
-      root.querySelectorAll<HTMLElement>('[data-action="select-season-team"]').forEach((button) => {
+       root.querySelectorAll<HTMLElement>('[data-action="select-season-team"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === teamOption));
       });
       root.querySelectorAll<HTMLImageElement>('[data-option="season-kit"] img').forEach((image, index) => {
@@ -249,9 +246,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
     const kit = target.closest<HTMLElement>('[data-option="season-kit"]');
     if (kit) {
       selectedKit = (kit.dataset.value ?? "association") as Kit;
-       const teamShirt = root.querySelector<HTMLImageElement>(".season-team-featured-shirt");
-      if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/${selectedKit}.png`;
-      root.querySelectorAll<HTMLElement>('[data-option="season-kit"]').forEach((button) => {
+       root.querySelectorAll<HTMLElement>('[data-option="season-kit"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === kit));
       });
     } else if (target.closest('button[data-option]')) {

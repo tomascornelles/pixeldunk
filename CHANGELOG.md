@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.34.1] - 2026-12-19
+
+### Corregido
+- Las tres camisetas quedan a la izquierda del nombre, sin círculos ni camiseta duplicada.
+
 ## [0.34.0] - 2026-12-19
 
 ### Cambiado

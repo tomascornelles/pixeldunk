@@ -256,3 +256,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.34.0
 
 - Decisión: las tres equipaciones se muestran dentro del control visual del equipo, junto al nombre, y cada una sigue siendo seleccionable.
+
+## Actualización 0.34.1
+
+- Corrección: las tres camisetas quedan a la izquierda del nombre, sin círculos ni camiseta duplicada.

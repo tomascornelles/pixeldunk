@@ -308,12 +308,15 @@ input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--primary)
   font-weight: 600;
   cursor: pointer;
 }
-.season-team-picker { justify-content: space-between; gap: 8px; padding: 4px 8px; }
-.season-team-name-button { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: flex-start; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.season-team-picker { justify-content: flex-start; gap: 12px; padding: 4px 12px; }
+.season-team-name-button { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: flex-start; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .season-team-name-button:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; border-radius: 8px; }
 .season-team-name-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.season-team-featured-shirt { flex: none; width: 32px; height: 38px; }
-.season-kit-options { display: flex; flex: none; align-items: center; gap: 4px; }
+.season-kit-options { display: flex; flex: none; align-items: center; gap: 8px; }
+.season-kit-options .kit-chip { min-width: 0; min-height: 0; width: 24px; height: 36px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.season-kit-options .kit-chip[aria-pressed="true"] { background: transparent; }
+.season-kit-options .kit-chip img { width: 20px; height: 28px; }
+.season-kit-options .kit-chip:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 .team-controls { display: flex; width: min(100%, 480px); align-items: center; gap: 8px; }
 .kit-options { flex: 0 0 auto; flex-wrap: nowrap; gap: 5px; }
 .kit-chip { min-width: 48px; min-height: 52px; padding: 2px; border-width: 3px; }
@@ -413,12 +416,10 @@ input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--primary)
 .season-team-label { margin: 0; font-weight: 700; text-align: center; }
 .season-team-picker { width: min(88vw, 360px); }
 .season-team-row { display: flex; width: min(94vw, 560px); align-items: center; justify-content: center; gap: 6px; }
-.season-team-row .season-team-picker { width: 100%; min-width: 0; flex: 1; gap: 5px; padding: 4px 6px; font-size: 14px; }
-.season-team-row .season-team-name-button { gap: 5px; }
-.season-team-row .season-team-featured-shirt { width: 28px; height: 34px; }
-.season-team-row .season-kit-options { gap: 2px; }
-.season-team-row .kit-chip { min-width: 38px; min-height: 42px; padding: 2px; border-width: 3px; }
-.season-team-row .kit-chip img { width: 16px; height: 23px; }
+.season-team-row .season-team-picker { width: min(94vw, 560px); min-width: 0; gap: 8px; padding: 4px 10px; font-size: 14px; }
+.season-team-row .season-kit-options { gap: 5px; }
+.season-team-row .season-kit-options .kit-chip { width: 21px; height: 32px; }
+.season-team-row .season-kit-options .kit-chip img { width: 18px; height: 25px; }
 .matchup-screen { align-content: center; gap: 20px; }
 .matchup-teams { display: grid; width: min(94vw, 620px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .matchup-team { display: grid; min-width: 0; justify-items: center; align-content: start; gap: 8px; padding: 14px 8px; border: 3px solid var(--secondary); border-radius: 18px; background: var(--surface); text-align: center; }
