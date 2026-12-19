@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.34.3] - 2026-12-19
+
+### Cambiado
+- La previa muestra el nombre del equipo en negro y con mayor tamaño en lugar de la etiqueta local/visitante.
+
 ## [0.34.2] - 2026-12-19
 
 ### Cambiado

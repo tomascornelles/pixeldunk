@@ -425,6 +425,7 @@ input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--primary)
 .matchup-team { display: grid; min-width: 0; justify-items: center; align-content: start; gap: 8px; padding: 14px 8px; border: 3px solid var(--secondary); border-radius: 18px; background: var(--surface); text-align: center; }
 .matchup-location { margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--secondary); color: var(--ink); font-size: 12px; font-weight: 700; }
 .matchup-team h3 { display: grid; min-height: 2.4em; place-items: center; margin: 0; font: 400 16px/1.2 "Titan One", sans-serif; }
+.matchup-team .matchup-team-name { min-height: 2.4em; color: var(--ink); font-size: 18px; overflow-wrap: anywhere; }
 .matchup-shirt { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
 .matchup-kit-row { flex-wrap: nowrap; gap: 4px; }
 .matchup-kit-row .kit-chip { min-width: 48px; min-height: 50px; }

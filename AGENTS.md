@@ -264,3 +264,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.34.2
 
 - Decisión: en la previa de cada partido de temporada el local empieza con equipación association y el visitante con icon; se pueden cambiar antes del partido.
+
+## Actualización 0.34.3
+
+- Decisión: en la previa del partido, el nombre del equipo reemplaza las etiquetas visibles de local/visitante; se muestra en negro, sobre blanco y con mayor tamaño.

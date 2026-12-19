@@ -551,9 +551,8 @@ function showMatchup(
 
 function matchupTeam(side: "home" | "away", location: "Local" | "Visitante", name: string, teamId: string, kit: Kit, isUser: boolean): string {
   return `
-    <article class="matchup-team">
-      <p class="matchup-location">${location}${isUser ? " · Tú" : ""}</p>
-      <h3>${name}</h3>
+    <article class="matchup-team" aria-label="${location}${isUser ? " · Tú" : ""}: ${name}">
+      <h3 class="matchup-team-name">${name}</h3>
       <img class="matchup-shirt" src="assets/teams/${teamId}/${kit}.png" alt="Camiseta ${kit} de ${name}" width="64" height="64" />
       <div class="option-row matchup-kit-row" role="group" aria-label="Camiseta de ${name}">
         ${KITS.map((option) => `
