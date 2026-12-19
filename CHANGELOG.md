@@ -1,6 +1,13 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.32.0] - 2026-12-19
+
+### Cambiado
+- La cuadrícula para elegir equipo muestra camisetas de color.
+- Las tres equipaciones aparecen, en tamaño reducido, junto al nombre del equipo; se quita la fila inferior.
+- Se añade el título «Configuración de partidos».
+
 ## [0.31.0] - 2026-12-19
 
 ### Cambiado

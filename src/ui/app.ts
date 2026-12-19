@@ -154,14 +154,15 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
     <section class="setup season-setup" aria-label="Nueva temporada">
       <h2 class="season-title">Nueva temporada</h2>
       <p class="season-team-label">Elige tu equipo</p>
-      <button type="button" class="team-picker season-team-picker" data-action="choose-season-team" aria-label="Cambiar equipo">
-        <img src="assets/teams/${selectedTeamId}/association.png" alt="" width="42" height="52" />
-        <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
-      </button>
-      <div class="season-kit-row" role="group" aria-label="Equipación">
+      <div class="season-team-row">
+        <button type="button" class="team-picker season-team-picker" data-action="choose-season-team" aria-label="Cambiar equipo">
+          <img src="assets/teams/${selectedTeamId}/icon.png" alt="" width="32" height="38" />
+          <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
+        </button>
         ${KITS.map((kit) => kitChip(selectedTeamId, kit, kit === selectedKit, "season-kit")).join("")}
       </div>
       <div class="season-match-settings" aria-label="Configuración de partidos">
+        <h3 class="season-match-title">Configuración de partidos</h3>
         <div class="option-row" role="group" aria-label="Minutos por cuarto">
           <span class="option-icon">${icon("timer", 24)}</span>
           ${MATCH_OPTIONS.quarterMinutes.map((m) => chip(m, m === minutes, "minutes")).join("")}
@@ -190,7 +191,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
         <div class="team-grid">
           ${teams.map((team) => `
             <button type="button" class="team-option" data-action="select-season-team" data-value="${team.id}" aria-pressed="${team.id === selectedTeamId}">
-              <img src="assets/teams/${team.id}/association.png" alt="" width="42" height="52" />
+              <img src="assets/teams/${team.id}/icon.png" alt="" width="42" height="52" />
               <span>${team.name}</span>
             </button>`).join("")}
         </div>
@@ -231,7 +232,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       const name = root.querySelector<HTMLElement>("[data-season-team-name]");
       if (name) name.textContent = selectedTeam?.name ?? "";
       const teamShirt = root.querySelector<HTMLImageElement>(".season-team-picker img");
-      if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/association.png`;
+      if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/icon.png`;
       root.querySelectorAll<HTMLElement>('[data-action="select-season-team"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === teamOption));
       });
