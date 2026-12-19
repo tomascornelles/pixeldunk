@@ -2,7 +2,7 @@
 
 Juego de baloncesto pixel art, pensado principalmente para móvil. Partidos 3 contra 3 vistos desde arriba, con canastas arriba y abajo de la pantalla.
 
-**Versión actual:** 0.28.0 (ver [CHANGELOG.md](CHANGELOG.md))
+**Versión actual:** 0.28.1 (ver [CHANGELOG.md](CHANGELOG.md))
 **Web:** https://pixeldunk.netlify.app
 
 ## Cómo se juega (objetivo de diseño)

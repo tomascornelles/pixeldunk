@@ -27,6 +27,7 @@ Jugadores casuales que quieren partidas cortas (1 a 12 minutos por cuarto) desde
 | 0.26.0 | Previa con selección de camisetas para ambos equipos y localía explícita |
 | 0.27.0 | Robos según posición, tapones y avisos flotantes de acciones defensivas |
 | 0.28.0 | Intercepciones de pases y tiros en trayectoria |
+| 0.28.1 | Corrección del deslizamiento en defensa |
 
 Las versiones posteriores se decidirán tras probar la jugabilidad.
 

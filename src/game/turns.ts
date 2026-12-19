@@ -10,11 +10,12 @@ export function completeUserAction(
   state: MatchState,
   rng: () => number,
   actorId: number | null,
+  preserveDefense = false,
 ): void {
   state.turnNumber += 1;
   state.decisionSeconds = RULES.decisionSeconds;
   state.pendingAiResponse = state.ball.flight !== null;
-  if (!state.pendingAiResponse) resolveAiTurn(state, rng, actorId);
+  if (!state.pendingAiResponse) resolveAiTurn(state, rng, actorId, preserveDefense);
 }
 
 /** El reloj de decisión venció: el usuario pierde la acción y la IA responde. */

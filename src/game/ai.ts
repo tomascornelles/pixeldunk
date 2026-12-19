@@ -103,6 +103,7 @@ export function resolveAiTurn(
   state: MatchState,
   rng: () => number,
   userActorId: number | null = null,
+  preserveDefense = false,
 ): void {
   const holderId = state.ball.holder;
   if (state.ball.flight || state.phase !== "playing") return;
@@ -144,7 +145,7 @@ export function resolveAiTurn(
     passTo(state, openMate.id);
   }
 
-  moveFormation(state, holder, new Set([userActorId, holder.id, receiverId]));
+  moveFormation(state, holder, new Set([userActorId, holder.id, receiverId]), preserveDefense);
 }
 
 /** Mueve al jugador propio más cercano una casilla hacia el balón suelto y lo recoge al llegar. */
@@ -195,6 +196,7 @@ export function moveFormation(
   state: MatchState,
   holder: Player,
   excludedIds: ReadonlySet<number | null>,
+  preserveDefense = false,
 ): void {
   const holderCell = cellAt(holder.pos);
   const offense = playersOf(state, holder.team);
@@ -213,6 +215,7 @@ export function moveFormation(
     moveOneStepToward(state, mate, target);
   }
 
+  if (preserveDefense) return;
   const closest = nearestByCell(defense, holderCell);
   for (const defender of defense) {
     if (excludedIds.has(defender.id)) continue;

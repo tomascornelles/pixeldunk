@@ -107,6 +107,7 @@ export class GameScene extends Phaser.Scene {
       if (p.isDown) this.gesture.move({ x: p.x, y: p.y });
     });
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onRelease(p));
+    this.input.on("pointerupoutside", (p: Phaser.Input.Pointer) => this.onRelease(p));
   }
 
   private drawCourtAccent(): void {
@@ -300,7 +301,7 @@ export class GameScene extends Phaser.Scene {
     if (holder.team !== this.state.userTeam) {
       const [dc, dr] = direction8(direction);
       if (moveTeamOneCell(this.state, this.state.userTeam, dc, dr)) {
-        completeUserAction(this.state, Math.random, null);
+        completeUserAction(this.state, Math.random, null, true);
       }
       return;
     }

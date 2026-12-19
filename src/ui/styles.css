@@ -28,6 +28,7 @@ body {
 
 #app { position: relative; height: 100%; }
 #game-root { position: absolute; inset: 0; }
+#game-root canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ui-layer { position: absolute; inset: 0; pointer-events: none; }
 .ui-layer > * { pointer-events: auto; }
 

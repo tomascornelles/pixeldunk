@@ -234,3 +234,8 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.28.0
 
 - Decisión: un defensor puede interceptar un pase o taponar un tiro si está en la trayectoria o puede alcanzar una casilla de ella durante el vuelo.
+
+## Actualización 0.28.1
+
+- Corrección: el equipo defensivo conserva la posición del deslizamiento durante la respuesta inmediata de la IA.
+- Corrección: el canvas bloquea gestos nativos del navegador durante el juego y recibe liberación del puntero fuera del canvas.

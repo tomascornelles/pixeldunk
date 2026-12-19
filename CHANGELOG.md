@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.28.1] - 2026-12-19
+
+### Corregido
+- Las defensas conservan el desplazamiento del usuario tras la respuesta inmediata de la IA.
+- El lienzo captura los gestos táctiles sin que el navegador los convierta en desplazamiento de página; se procesa también la liberación fuera del campo.
+
 ## [0.28.0] - 2026-12-19
 
 ### Añadido
