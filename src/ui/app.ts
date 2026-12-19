@@ -108,25 +108,62 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
 }
 
 function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
+  let selectedTeamId = season?.teamId ?? teams[0]?.id ?? "";
   let selectedKit: Kit = season?.kit ?? "association";
   root.innerHTML = `
     <section class="setup season-setup" aria-label="Nueva temporada">
       <h2 class="season-title">Nueva temporada</h2>
-      <label class="season-team-label" for="season-team">Elige tu equipo</label>
-      <select id="season-team" class="season-team-select">
-        ${teams.map((team) => `<option value="${team.id}" ${team.id === season?.teamId ? "selected" : ""}>${team.name}</option>`).join("")}
-      </select>
+      <p class="season-team-label">Elige tu equipo</p>
+      <button type="button" class="team-picker season-team-picker" data-action="choose-season-team" aria-label="Cambiar equipo">
+        <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
+      </button>
       <div class="season-kit-row" role="group" aria-label="Equipación">
-        ${KITS.map((kit) => kitChip(season?.teamId ?? teams[0]?.id ?? "", kit, kit === selectedKit, "season-kit")).join("")}
+        ${KITS.map((kit) => kitChip(selectedTeamId, kit, kit === selectedKit, "season-kit")).join("")}
       </div>
       <p class="season-summary">10 partidos de conferencia · Top 8 a playoffs</p>
       <div class="btn-row">
         <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
         <button type="button" class="btn" data-action="start-season" aria-label="Empezar temporada">${icon("play", 26)}</button>
       </div>
+      <dialog class="team-dialog" aria-labelledby="season-team-dialog-title">
+        <div class="team-dialog-head">
+          <h2 id="season-team-dialog-title">Elige tu equipo</h2>
+          <button type="button" class="btn btn-ghost team-dialog-close" data-action="close-season-team" aria-label="Cerrar">×</button>
+        </div>
+        <div class="team-grid">
+          ${teams.map((team) => `
+            <button type="button" class="team-option" data-action="select-season-team" data-value="${team.id}" aria-pressed="${team.id === selectedTeamId}">
+              <img src="assets/teams/${team.id}/icon.png" alt="" width="32" height="32" />
+              <span>${team.name}</span>
+            </button>`).join("")}
+        </div>
+      </dialog>
     </section>`;
   root.onclick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
+    if (target.closest('[data-action="choose-season-team"]')) {
+      root.querySelector<HTMLDialogElement>(".team-dialog")?.showModal();
+      return;
+    }
+    if (target.closest('[data-action="close-season-team"]')) {
+      root.querySelector<HTMLDialogElement>(".team-dialog")?.close();
+      return;
+    }
+    const teamOption = target.closest<HTMLElement>('[data-action="select-season-team"]');
+    if (teamOption) {
+      selectedTeamId = teamOption.dataset.value ?? selectedTeamId;
+      const selectedTeam = teams.find((team) => team.id === selectedTeamId);
+      const name = root.querySelector<HTMLElement>("[data-season-team-name]");
+      if (name) name.textContent = selectedTeam?.name ?? "";
+      root.querySelectorAll<HTMLElement>('[data-action="select-season-team"]').forEach((button) => {
+        button.setAttribute("aria-pressed", String(button === teamOption));
+      });
+      root.querySelectorAll<HTMLImageElement>('[data-option="season-kit"] img').forEach((image, index) => {
+        image.src = `assets/teams/${selectedTeamId}/${KITS[index]}.png`;
+      });
+      root.querySelector<HTMLDialogElement>(".team-dialog")?.close();
+      return;
+    }
     const kit = target.closest<HTMLElement>('[data-option="season-kit"]');
     if (kit) {
       selectedKit = (kit.dataset.value ?? "association") as Kit;
@@ -134,9 +171,8 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
         button.setAttribute("aria-pressed", String(button === kit));
       });
     } else if (target.closest('[data-action="start-season"]')) {
-      const teamId = root.querySelector<HTMLSelectElement>("#season-team")?.value ?? teams[0].id;
       if (season && !window.confirm("Se reemplazará la temporada guardada. ¿Continuar?")) return;
-      season = createSeason(teamId, selectedKit);
+      season = createSeason(selectedTeamId, selectedKit);
       activeSeasonGame = advanceSeason(season);
       saveSeason(season);
       showSeasonHub(root, canvasHost);
@@ -144,12 +180,6 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       showHome(root, canvasHost);
     }
   };
-  root.querySelector<HTMLSelectElement>("#season-team")?.addEventListener("change", (event) => {
-    const teamId = (event.target as HTMLSelectElement).value;
-    root.querySelectorAll<HTMLImageElement>('[data-option="season-kit"] img').forEach((image, index) => {
-      image.src = `assets/teams/${teamId}/${KITS[index]}.png`;
-    });
-  });
 }
 
 function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
@@ -162,8 +192,9 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
   const record = seasonRecord(season);
   activeSeasonGame ??= advanceSeason(season);
   saveSeason(season);
+  const isHomeGame = activeSeasonGame?.home === season.teamId;
   const opponentId = activeSeasonGame
-    ? activeSeasonGame.home === season.teamId ? activeSeasonGame.away : activeSeasonGame.home
+    ? isHomeGame ? activeSeasonGame.away : activeSeasonGame.home
     : "";
   const opponent = teams.find((candidate) => candidate.id === opponentId);
   const phaseLabel = season.phase === "regular" ? "Temporada regular"
@@ -177,7 +208,7 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
         <div><h2 class="season-title">${team.name}</h2><p>${phaseLabel} · ${conference}</p></div>
       </div>
       <p class="season-record">${record.wins}<small> V</small> · ${record.losses}<small> D</small></p>
-      ${activeSeasonGame ? `<p class="season-next">Siguiente: <strong>${opponent?.name ?? "Rival"}</strong></p>` : `<p class="season-next">${season.phase === "complete" ? "¡Temporada completada!" : "Preparando siguiente fase…"}</p>`}
+      ${activeSeasonGame ? `<p class="season-next">Siguiente: <strong>${opponent?.name ?? "Rival"}</strong><span class="game-location">${isHomeGame ? "Local" : "Visitante"}</span></p>` : `<p class="season-next">${season.phase === "complete" ? "¡Temporada completada!" : "Preparando siguiente fase…"}</p>`}
       <p class="season-summary">${record.played} / 10 partidos de fase regular</p>
       <button type="button" class="btn btn-secondary season-continue" data-action="season-game" ${activeSeasonGame ? "" : "disabled"}>
         ${season.phase === "complete" ? "Temporada terminada" : season.phase === "regular" ? "Jugar partido" : "Jugar siguiente"}
@@ -204,16 +235,16 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
 
 function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: SeasonGame): void {
   if (!season) return;
-  const homeTeam = teams.find((team) => team.id === season!.teamId)!;
-  const awayId = game.home === season.teamId ? game.away : game.home;
-  const awayTeam = teams.find((team) => team.id === awayId)!;
+  const homeTeam = teams.find((team) => team.id === game.home)!;
+  const awayTeam = teams.find((team) => team.id === game.away)!;
+  const userIsHome = game.home === season.teamId;
   const matchConfig: MatchConfig = {
     ...config,
     overtime: true,
-    homeTeamId: season.teamId,
-    awayTeamId: awayId,
-    homeKit: season.kit,
-    awayKit: "icon",
+    homeTeamId: game.home,
+    awayTeamId: game.away,
+    homeKit: userIsHome ? season.kit : "icon",
+    awayKit: userIsHome ? "icon" : season.kit,
   };
   mountGame(
     root,
@@ -223,11 +254,11 @@ function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: Season
     () => showSeasonHub(root, canvasHost),
     (score) => {
       if (!season) return;
-      const userIsHome = game.home === season.teamId;
       recordSeasonGame(season, game.id, userIsHome ? score.home : score.away, userIsHome ? score.away : score.home);
       activeSeasonGame = advanceSeason(season);
       saveSeason(season);
     },
+    userIsHome ? "home" : "away",
   );
 }
 

@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.24.0] - 2026-12-19
+
+### Cambiado
+- El equipo de temporada se elige en una modal con cuadrícula de camisetas, como en el modo partido.
+- En temporada, la localía sigue el calendario; la equipación elegida acompaña al equipo local o visitante.
+
 ## [0.23.0] - 2026-12-19
 
 ### Cambiado

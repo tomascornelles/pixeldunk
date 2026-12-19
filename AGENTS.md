@@ -209,3 +209,8 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.23.0
 
 - Decisión: los iconos de acciones y controles son SVG inline definidos en `src/ui/icons.ts`.
+
+## Actualización 0.24.0
+
+- Decisión: la franquicia de temporada se elige desde una modal con grid de camisetas.
+- Decisión: la localía de cada partido de temporada respeta el calendario; la equipación elegida se usa tanto de local como de visitante.

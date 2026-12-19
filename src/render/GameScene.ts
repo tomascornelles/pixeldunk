@@ -4,7 +4,7 @@ import { cellAt, isAdjacent, sign } from "../core/grid";
 import { dist } from "../core/geometry";
 import { passTo, resolveTipOff, startShot, stealBall } from "../game/actions";
 import { continueToNextPeriod, createMatch, stepMatch } from "../game/match";
-import type { MatchConfig, MatchState, Phase, Player } from "../game/model";
+import type { MatchConfig, MatchState, Phase, Player, TeamId } from "../game/model";
 import { attackBasket, holderTeam, nearestPlayer, playersOf } from "../game/queries";
 import { zoneBands, type ZoneBands } from "../game/shot";
 import { moveClosestPlayerTowardBall, moveFormation } from "../game/ai";
@@ -73,6 +73,7 @@ export class GameScene extends Phaser.Scene {
     private readonly config: MatchConfig,
     private readonly homeAccent: string,
     private readonly hooks: GameHooks,
+    private readonly userTeam: TeamId = "home",
   ) {
     super({ key: "game" });
   }
@@ -86,7 +87,7 @@ export class GameScene extends Phaser.Scene {
     this.drawCourtAccent();
     drawReferenceLines(this.add.graphics());
 
-    this.state = createMatch(this.config, "home");
+    this.state = createMatch(this.config, this.userTeam);
     this.lastTurnNumber = this.state.turnNumber;
     this.lastPeriod = this.state.period;
     this.animator.snap(this.state);
@@ -121,7 +122,7 @@ export class GameScene extends Phaser.Scene {
     const isHome = p.team === "home";
     const teamId = isHome ? this.config.homeTeamId : this.config.awayTeamId;
     const kit = isHome ? this.config.homeKit : this.config.awayKit;
-    const numberColor = isHome && kit === "association"
+    const numberColor = kit === "association"
       ? teamId === "nba-los-angeles-lakers" ? "#552583" : "#1f2937"
       : "#ffffff";
     this.playerShadows.set(
@@ -176,7 +177,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   restartMatch(): void {
-    this.state = createMatch(this.config, "home");
+    this.state = createMatch(this.config, this.userTeam);
     this.paused = false;
     this.lastHome = 0;
     this.lastAway = 0;

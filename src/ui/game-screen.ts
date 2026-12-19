@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { RULES } from "../core/constants";
 import { formatClock } from "../core/format";
-import type { MatchConfig } from "../game/model";
+import type { MatchConfig, TeamId } from "../game/model";
 import { GameScene, type MatchView } from "../render/GameScene";
 import { icon } from "./icons";
 
@@ -13,6 +13,7 @@ export function mountGame(
   teamNames: { readonly home: string; readonly away: string; readonly homeAccent: string },
   onExit: () => void,
   onFinished?: (score: { home: number; away: number }) => void,
+  userTeam: TeamId = "home",
 ): () => void {
   root.innerHTML = `
     <header class="hud">
@@ -72,7 +73,7 @@ export function mountGame(
   };
   let reportedFinished = false;
 
-  const scene = new GameScene(config, teamNames.homeAccent, { onFrame: (view: MatchView) => render(view) });
+  const scene = new GameScene(config, teamNames.homeAccent, { onFrame: (view: MatchView) => render(view) }, userTeam);
   const previousCanvasBackground = canvasHost.style.backgroundColor;
   canvasHost.style.backgroundColor = teamNames.homeAccent;
 

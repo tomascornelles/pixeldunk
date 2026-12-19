@@ -28,7 +28,7 @@ docs/             Documentación del proyecto.
 
 `core/grid.ts` convierte posiciones a la rejilla lógica 5 × 8. `game/match.ts` actualiza los relojes de partido, turno y posesión; `game/turns.ts` consume acciones del usuario y coordina la respuesta de la IA. `render/motion.ts` interpola visualmente jugadores y balón a partir del estado lógico sin alterarlo.
 
-`game/season.ts` genera el calendario por conferencia, calcula la clasificación, resuelve los cuadros de playoffs y persiste la temporada activa en `localStorage`. Los partidos ajenos al equipo elegido se simulan; los del usuario usan el motor normal.
+`game/season.ts` genera el calendario por conferencia, calcula la clasificación, resuelve los cuadros de playoffs y persiste la temporada activa en `localStorage`. Los partidos ajenos al equipo elegido se simulan; los del usuario usan el motor normal y pueden jugarse con `home` o `away` como equipo controlado.
 
 `ui/icons.ts` centraliza los iconos como SVG inline, evitando depender de glifos de sistema o assets remotos.
 
