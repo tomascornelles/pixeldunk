@@ -1,6 +1,15 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.27.0] - 2026-12-19
+
+### Añadido
+- Posibilidad de tapón cuando un defensor está junto al lanzador; el balón queda suelto para disputar el rebote.
+- Avisos flotantes «¡Robo!» y «¡Tapón!» para las acciones defensivas.
+
+### Cambiado
+- En un intento de robo, atacante y defensor solo intercambian casillas si el defensor corta su avance; si no, el atacante progresa y el defensor queda atrás.
+
 ## [0.26.0] - 2026-12-19
 
 ### Añadido

@@ -25,6 +25,7 @@ Jugadores casuales que quieren partidas cortas (1 a 12 minutos por cuarto) desde
 | 0.4.0 | Ajustes de dificultad de la IA y calibración táctil |
 | 0.22.0 | Temporada por conferencia, guardado local, playoffs top 8 y final NBA |
 | 0.26.0 | Previa con selección de camisetas para ambos equipos y localía explícita |
+| 0.27.0 | Robos según posición, tapones y avisos flotantes de acciones defensivas |
 
 Las versiones posteriores se decidirán tras probar la jugabilidad.
 

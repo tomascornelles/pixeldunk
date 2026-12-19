@@ -28,6 +28,7 @@ export interface BallFlight {
   readonly made: boolean;
   /** Puntos si el tiro entra: 2 dentro del arco, 3 fuera. */
   readonly points: number;
+  readonly blocked?: boolean;
 }
 
 export interface Ball {
@@ -67,4 +68,23 @@ export interface MatchState {
   phase: Phase;
   period: number;
   nextPossession: TeamId;
+  playEventSequence: number;
+  playEvent: PlayEvent | null;
+}
+
+export interface PlayEvent {
+  readonly id: number;
+  readonly kind: "steal" | "block";
+  readonly team: TeamId;
+  readonly pos: Vec2;
+}
+
+export function recordPlayEvent(
+  state: MatchState,
+  kind: PlayEvent["kind"],
+  team: TeamId,
+  pos: Vec2,
+): void {
+  state.playEventSequence += 1;
+  state.playEvent = { id: state.playEventSequence, kind, team, pos: { ...pos } };
 }

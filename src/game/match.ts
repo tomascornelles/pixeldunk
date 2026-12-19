@@ -3,7 +3,7 @@ import { GRID, cellAt, cellCenter, cellDistance } from "../core/grid";
 import { dist, lerp, type Vec2 } from "../core/geometry";
 import { resolveAiTurn } from "./ai";
 import { completePendingAiResponse, expireUserTurn } from "./turns";
-import type { Ball, BallFlight, MatchConfig, MatchState, Player, TeamId } from "./model";
+import { recordPlayEvent, type Ball, type BallFlight, type MatchConfig, type MatchState, type Player, type TeamId } from "./model";
 import { attackBasket, nearestPlayer, opponentOf, playersOf } from "./queries";
 
 const SPAWN_COLUMNS = [1, 2, 3];
@@ -30,6 +30,8 @@ export function createMatch(config: MatchConfig, userTeam: TeamId): MatchState {
     phase: "playing",
     period: 0,
     nextPossession: "home",
+    playEventSequence: 0,
+    playEvent: null,
   };
   startPeriod(state, config.quarterSeconds);
   return state;
@@ -174,6 +176,7 @@ function land(state: MatchState, flight: BallFlight): void {
     state.ball.pos = reboundSpot(state, flight);
     state.ball.lastPasser = null;
     state.possessionTeam = null;
+    if (flight.blocked) recordPlayEvent(state, "block", opponentOf(flight.team), state.ball.pos);
     return;
   }
 

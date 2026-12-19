@@ -1,7 +1,8 @@
 import { COURT, RULES, THREE_POINT_RADIUS, TIPOFF } from "../core/constants";
 import { dist, type Vec2 } from "../core/geometry";
-import { cellAt, isAdjacent } from "../core/grid";
+import { cellAt, cellDistance, isAdjacent } from "../core/grid";
 import type { BallFlight, MatchState } from "./model";
+import { recordPlayEvent } from "./model";
 import { attackBasket, nearestPlayer, opponentOf, playersOf } from "./queries";
 import { resolveShot, type ShotResult } from "./shot";
 
@@ -42,14 +43,21 @@ export function startShot(state: MatchState, charge: number, rng: () => number):
   const basket = attackBasket(holder.team);
   const distance = dist(holder.pos, basket);
   const result = resolveShot(charge, distance, rng);
+  const shooterCell = cellAt(holder.pos);
+  const blocker = playersOf(state, opponentOf(holder.team))
+    .sort((a, b) => cellDistance(cellAt(a.pos), shooterCell) - cellDistance(cellAt(b.pos), shooterCell))[0];
+  const blocked = blocker !== undefined
+    && cellDistance(cellAt(blocker.pos), shooterCell) <= RULES.blockRangeCells
+    && rng() < RULES.blockChance;
   startFlight(state, {
     kind: "shot",
     team: holder.team,
-    target: { ...basket },
+    target: blocked && blocker ? { ...blocker.pos } : { ...basket },
     targetPlayer: null,
     duration: RULES.shotFlightSeconds,
-    made: result.made,
+    made: result.made && !blocked,
     points: distance > THREE_POINT_RADIUS ? 3 : 2,
+    blocked,
   });
   return result;
 }
@@ -93,5 +101,6 @@ export function stealBall(state: MatchState, rng: () => number): boolean {
   state.ball.lastPasser = null;
   state.possessionTeam = near.team;
   state.shotClockSeconds = RULES.possessionSeconds;
+  recordPlayEvent(state, "steal", near.team, near.pos);
   return true;
 }

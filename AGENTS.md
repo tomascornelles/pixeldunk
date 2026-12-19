@@ -224,3 +224,9 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 
 - Decisión: antes del partido se muestra una pantalla de previa con los dos equipos y selección de equipación para cada uno.
 - Decisión: el equipo local y visitante se etiquetan explícitamente; en temporada se respeta la localía del calendario.
+
+## Actualización 0.27.0
+
+- Decisión: el fallo de robo intercambia posiciones solo si el defensor ocupa la casilla de avance del portador; en otro caso el atacante avanza y el defensor queda atrás.
+- Decisión: un defensor adyacente puede taponar un tiro con 30 % de probabilidad; el balón queda suelto y se disputa el rebote.
+- Decisión: robos y tapones muestran avisos flotantes «¡ROBO!» y «¡TAPÓN!» sin alterar el marcador.

@@ -2,7 +2,7 @@ import { AI, RULES } from "../core/constants";
 import { GRID, cellAt, cellCenter, cellDistance, sign, stepCell, type Cell } from "../core/grid";
 import { clamp } from "../core/geometry";
 import { startShot, passTo } from "./actions";
-import type { MatchState, Player, TeamId } from "./model";
+import { recordPlayEvent, type MatchState, type Player, type TeamId } from "./model";
 import { attackBasket, opponentOf, playersOf } from "./queries";
 
 const DIRECTIONS = [
@@ -44,9 +44,11 @@ export function moveTeamOneCell(
   const collision = intendedMoves.find(({ cell }) =>
     cell.col === holderCell.col && cell.row === holderCell.row,
   );
+  const collisionOnPath = collision !== undefined && isNextAttackCell(holder, collision.from);
   const planned = intendedMoves.filter(({ player, cell }) => {
     if (state.players.some((other) => other.team !== team && other.id !== holder.id
       && cellAt(other.pos).col === cell.col && cellAt(other.pos).row === cell.row)) return false;
+    if (collision && player.id === collision.player.id && !collisionOnPath) return false;
     return !collision || player.id === collision.player.id
       || cell.col !== collision.from.col || cell.row !== collision.from.row;
   });
@@ -68,14 +70,14 @@ export function moveTeamOneCell(
       }
     }
   }
-  if (planned.length === 0) return false;
+  if (planned.length === 0 && !(collision && !collisionOnPath)) return false;
 
   for (const { player, cell } of planned) player.pos = cellCenter(cell);
 
-  const winningSteal = collision !== undefined && planned.some((move) => move.player.id === collision.player.id)
+  const winningSteal = collisionOnPath && collision !== undefined && planned.some((move) => move.player.id === collision.player.id)
     && rng() < RULES.stealChance;
-  if (collision && planned.some((move) => move.player.id === collision.player.id)) {
-    // Both players exchange cells whether the defender wins the ball or not.
+  if (collisionOnPath && collision && planned.some((move) => move.player.id === collision.player.id)) {
+    // Intercambian casillas solo si el defensor corta el avance hacia canasta.
     holder.pos = cellCenter(collision.from);
     state.ball.pos = { ...(winningSteal ? collision.player.pos : holder.pos) };
     if (winningSteal) {
@@ -83,7 +85,11 @@ export function moveTeamOneCell(
       state.ball.lastPasser = null;
       state.possessionTeam = team;
       state.shotClockSeconds = RULES.possessionSeconds;
+      recordPlayEvent(state, "steal", team, collision.player.pos);
     }
+  } else if (collision && !collisionOnPath) {
+    // El atacante continúa si el defensor no estaba delante; el defensor se queda atrás.
+    moveOneStepToward(state, holder, cellAt(attackBasket(holder.team)));
   }
   return true;
 }
@@ -172,7 +178,15 @@ export function resolveFailedSteal(state: MatchState, defenderId: number): void 
   if (holderId === null || state.ball.flight) return;
   const holder = state.players[holderId];
   if (holder.team === state.userTeam) return;
-  moveOneStepToward(state, holder, cellAt(attackBasket(holder.team)));
+  const defender = state.players[defenderId];
+  const oldHolderPos = { ...holder.pos };
+  if (isNextAttackCell(holder, cellAt(defender.pos))) {
+    holder.pos = { ...defender.pos };
+    defender.pos = oldHolderPos;
+    state.ball.pos = { ...holder.pos };
+  } else {
+    moveOneStepToward(state, holder, cellAt(attackBasket(holder.team)));
+  }
   moveFormation(state, holder, new Set([defenderId, holder.id]));
 }
 
@@ -244,6 +258,7 @@ function trySteal(state: MatchState, holder: Player, rng: () => number): boolean
   state.ball.lastPasser = null;
   state.ball.pos = { ...nearest.pos };
   setPossession(state, nearest.team);
+  recordPlayEvent(state, "steal", nearest.team, nearest.pos);
   return true;
 }
 
@@ -261,6 +276,13 @@ function nearestByCell(players: readonly Player[], cell: Cell): Player | undefin
 
 function directionTowardHoop(from: Cell, to: Cell): readonly [number, number] {
   return [sign(to.col - from.col), sign(to.row - from.row)];
+}
+
+function isNextAttackCell(holder: Player, candidate: Cell): boolean {
+  const from = cellAt(holder.pos);
+  const [dc, dr] = directionTowardHoop(from, cellAt(attackBasket(holder.team)));
+  const next = stepCell(from, dc, dr);
+  return next !== null && next.col === candidate.col && next.row === candidate.row;
 }
 
 function canMoveInto(state: MatchState, player: Player, dc: number, dr: number): boolean {

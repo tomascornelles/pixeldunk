@@ -29,6 +29,8 @@ export const RULES = {
   passFlightSeconds: 0.22,
   shotFlightSeconds: 0.55,
   stealChance: 0.4,
+  blockChance: 0.3,
+  blockRangeCells: 1,
   tapMaxMs: 250,
   movementThreshold: 18,
   playerTapRadius: 24,

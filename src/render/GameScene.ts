@@ -68,6 +68,7 @@ export class GameScene extends Phaser.Scene {
   private lastAway = 0;
   private lastTurnNumber = 0;
   private lastPeriod = 0;
+  private lastPlayEventId = 0;
 
   constructor(
     private readonly config: MatchConfig,
@@ -90,6 +91,7 @@ export class GameScene extends Phaser.Scene {
     this.state = createMatch(this.config, this.userTeam);
     this.lastTurnNumber = this.state.turnNumber;
     this.lastPeriod = this.state.period;
+    this.lastPlayEventId = 0;
     this.animator.snap(this.state);
     for (const p of this.state.players) this.createShirt(p);
 
@@ -156,6 +158,7 @@ export class GameScene extends Phaser.Scene {
       this.animator.update(this.state, Math.min(dt, 0.1));
     }
     this.celebrateScore();
+    this.celebratePlayEvent();
     this.draw();
     this.hooks.onFrame({
       homeScore: this.state.score.home,
@@ -179,6 +182,7 @@ export class GameScene extends Phaser.Scene {
   restartMatch(): void {
     this.state = createMatch(this.config, this.userTeam);
     this.paused = false;
+    this.lastPlayEventId = 0;
     this.lastHome = 0;
     this.lastAway = 0;
     this.lastTurnNumber = this.state.turnNumber;
@@ -235,6 +239,30 @@ export class GameScene extends Phaser.Scene {
       duration: 1000,
       ease: "Sine.easeOut",
       onComplete: () => label.destroy(),
+    });
+  }
+
+  /** Feedback breve de acciones defensivas, con tratamiento visual de marcador. */
+  private celebratePlayEvent(): void {
+    const event = this.state.playEvent;
+    if (!event || event.id <= this.lastPlayEventId) return;
+    this.lastPlayEventId = event.id;
+    const label = event.kind === "steal" ? "¡ROBO!" : "¡TAPÓN!";
+    const color = event.team === this.state.userTeam ? "#4ecdc4" : "#ff6b6b";
+    const text = this.add.text(event.pos.x, event.pos.y - 16, label, {
+      fontFamily: '"Titan One", sans-serif',
+      fontSize: "16px",
+      color,
+      stroke: "#1f2937",
+      strokeThickness: 4,
+    }).setOrigin(0.5).setDepth(20000);
+    this.tweens.add({
+      targets: text,
+      y: text.y - 28,
+      alpha: 0,
+      duration: 900,
+      ease: "Sine.easeOut",
+      onComplete: () => text.destroy(),
     });
   }
 
