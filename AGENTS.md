@@ -260,3 +260,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.34.1
 
 - Corrección: las tres camisetas quedan a la izquierda del nombre, sin círculos ni camiseta duplicada.
+
+## Actualización 0.34.2
+
+- Decisión: en la previa de cada partido de temporada el local empieza con equipación association y el visitante con icon; se pueden cambiar antes del partido.

@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.34.2] - 2026-12-19
+
+### Cambiado
+- Los partidos de temporada empiezan con asociación para el local e icon para el visitante; ambas camisetas siguen siendo editables antes del partido.
+
 ## [0.34.1] - 2026-12-19
 
 ### Corregido

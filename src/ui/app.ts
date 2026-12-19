@@ -333,8 +333,8 @@ function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: Season
     ...season.matchSettings,
     homeTeamId: game.home,
     awayTeamId: game.away,
-    homeKit: userIsHome ? season.kit : "icon",
-    awayKit: userIsHome ? "icon" : season.kit,
+    homeKit: "association",
+    awayKit: "icon",
   };
   const teamNames = { home: homeTeam.name, away: awayTeam.name, homeAccent: homeTeam.accent };
   showMatchup(
