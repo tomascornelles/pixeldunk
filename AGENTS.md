@@ -214,3 +214,13 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 
 - Decisión: la franquicia de temporada se elige desde una modal con grid de camisetas.
 - Decisión: la localía de cada partido de temporada respeta el calendario; la equipación elegida se usa tanto de local como de visitante.
+
+## Actualización 0.25.0
+
+- Decisión: con temporada guardada, el inicio ofrece continuar o empezar otra.
+- Decisión: confirmar el reemplazo de temporada usa un `<dialog>` propio, no `window.confirm`.
+
+## Actualización 0.26.0
+
+- Decisión: antes del partido se muestra una pantalla de previa con los dos equipos y selección de equipación para cada uno.
+- Decisión: el equipo local y visitante se etiquetan explícitamente; en temporada se respeta la localía del calendario.

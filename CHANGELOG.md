@@ -1,6 +1,20 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.26.0] - 2026-12-19
+
+### Añadido
+- Pantalla previa al partido para revisar los equipos y elegir la camiseta de cada uno.
+- Indicadores visibles de local y visitante, también en partidos de temporada.
+
+## [0.25.0] - 2026-12-19
+
+### Cambiado
+- La pantalla inicial ofrece continuar la temporada guardada o empezar una nueva.
+
+### Corregido
+- La confirmación de reemplazo de temporada usa un modal accesible en lugar del diálogo nativo del navegador.
+
 ## [0.24.0] - 2026-12-19
 
 ### Cambiado

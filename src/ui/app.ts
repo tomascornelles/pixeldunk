@@ -45,7 +45,10 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
       <h1 id="title">PixelDunk</h1>
       <div class="home-actions">
         <button type="button" class="mode-button" data-action="play">${icon("ball", 26)} <span>Partido</span></button>
-        <button type="button" class="mode-button" data-action="season">${icon(season ? "play" : "trophy", 24)} <span>${season ? "Continuar temporada" : "Temporada"}</span></button>
+        ${season
+          ? `<button type="button" class="mode-button" data-action="continue-season">${icon("play", 24)} <span>Continuar temporada</span></button>
+             <button type="button" class="mode-button" data-action="new-season">${icon("trophy", 24)} <span>Nueva temporada</span></button>`
+          : `<button type="button" class="mode-button" data-action="new-season">${icon("trophy", 24)} <span>Temporada</span></button>`}
       </div>
       <button type="button" class="btn btn-ghost update-button" data-action="update" aria-label="Buscar actualización">
         <span class="update-icon">${icon("refresh", 26)}</span>
@@ -60,10 +63,8 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
     </section>`;
 
   root.querySelector<HTMLButtonElement>('[data-action="play"]')?.addEventListener("click", () => showSetup(root, canvasHost, true));
-  root.querySelector<HTMLButtonElement>('[data-action="season"]')?.addEventListener("click", () => {
-    if (season) showSeasonHub(root, canvasHost);
-    else showSeasonSetup(root, canvasHost);
-  });
+  root.querySelector<HTMLButtonElement>('[data-action="continue-season"]')?.addEventListener("click", () => showSeasonHub(root, canvasHost));
+  root.querySelector<HTMLButtonElement>('[data-action="new-season"]')?.addEventListener("click", () => showSeasonSetup(root, canvasHost));
 
   const updateButton = root.querySelector<HTMLButtonElement>('[data-action="update"]');
   updateButton?.addEventListener("click", async () => {
@@ -138,7 +139,21 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
             </button>`).join("")}
         </div>
       </dialog>
+      <dialog class="confirm-dialog" aria-labelledby="replace-season-title" aria-describedby="replace-season-message">
+        <h2 id="replace-season-title">¿Empezar otra temporada?</h2>
+        <p id="replace-season-message">Se borrará el progreso de la temporada actual.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" data-action="cancel-new-season">Cancelar</button>
+          <button type="button" class="btn btn-secondary" data-action="confirm-new-season">Empezar</button>
+        </div>
+      </dialog>
     </section>`;
+  const startSeason = () => {
+    season = createSeason(selectedTeamId, selectedKit);
+    activeSeasonGame = advanceSeason(season);
+    saveSeason(season);
+    showSeasonHub(root, canvasHost);
+  };
   root.onclick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
     if (target.closest('[data-action="choose-season-team"]')) {
@@ -171,11 +186,13 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
         button.setAttribute("aria-pressed", String(button === kit));
       });
     } else if (target.closest('[data-action="start-season"]')) {
-      if (season && !window.confirm("Se reemplazará la temporada guardada. ¿Continuar?")) return;
-      season = createSeason(selectedTeamId, selectedKit);
-      activeSeasonGame = advanceSeason(season);
-      saveSeason(season);
-      showSeasonHub(root, canvasHost);
+      if (season) root.querySelector<HTMLDialogElement>(".confirm-dialog")?.showModal();
+      else startSeason();
+    } else if (target.closest('[data-action="cancel-new-season"]')) {
+      root.querySelector<HTMLDialogElement>(".confirm-dialog")?.close();
+    } else if (target.closest('[data-action="confirm-new-season"]')) {
+      root.querySelector<HTMLDialogElement>(".confirm-dialog")?.close();
+      startSeason();
     } else if (target.closest('[data-action="back"]')) {
       showHome(root, canvasHost);
     }
@@ -246,19 +263,45 @@ function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: Season
     homeKit: userIsHome ? season.kit : "icon",
     awayKit: userIsHome ? "icon" : season.kit,
   };
+  const teamNames = { home: homeTeam.name, away: awayTeam.name, homeAccent: homeTeam.accent };
+  showMatchup(
+    root,
+    matchConfig,
+    teamNames,
+    (selectedConfig) => {
+      if (season) {
+        season.kit = userIsHome ? selectedConfig.homeKit : selectedConfig.awayKit;
+        saveSeason(season);
+      }
+      mountGame(
+        root,
+        canvasHost,
+        selectedConfig,
+        teamNames,
+        () => showSeasonHub(root, canvasHost),
+        (score) => {
+          if (!season) return;
+          recordSeasonGame(season, game.id, userIsHome ? score.home : score.away, userIsHome ? score.away : score.home);
+          activeSeasonGame = advanceSeason(season);
+          saveSeason(season);
+        },
+        userIsHome ? "home" : "away",
+      );
+    },
+    userIsHome ? "home" : "away",
+    () => showSeasonHub(root, canvasHost),
+  );
+}
+
+function showGame(root: HTMLElement, canvasHost: HTMLElement, matchConfig: MatchConfig = config): void {
+  const homeTeam = teams.find((team) => team.id === matchConfig.homeTeamId);
+  const awayTeam = teams.find((team) => team.id === matchConfig.awayTeamId);
   mountGame(
     root,
     canvasHost,
     matchConfig,
-    { home: homeTeam.name, away: awayTeam.name, homeAccent: homeTeam.accent },
-    () => showSeasonHub(root, canvasHost),
-    (score) => {
-      if (!season) return;
-      recordSeasonGame(season, game.id, userIsHome ? score.home : score.away, userIsHome ? score.away : score.home);
-      activeSeasonGame = advanceSeason(season);
-      saveSeason(season);
-    },
-    userIsHome ? "home" : "away",
+    { home: homeTeam?.name ?? "Local", away: awayTeam?.name ?? "Visitante", homeAccent: homeTeam?.accent ?? "#c48a50" },
+    () => showHome(root, canvasHost),
   );
 }
 
@@ -305,14 +348,14 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
         <span aria-hidden="true">OT</span>
       </label>
       </div>
-      ${sideBlock("Tú", "homeTeam", "homeKit", config.homeTeamId, config.homeKit)}
-      ${sideBlock("Rival", "awayTeam", "awayKit", config.awayTeamId, config.awayKit)}
+      ${sideBlock("Tú · Local", "homeTeam", "homeKit", config.homeTeamId, config.homeKit)}
+      ${sideBlock("Rival · Visitante", "awayTeam", "awayKit", config.awayTeamId, config.awayKit)}
       <button type="button" class="random-teams-button" data-action="random-teams" aria-label="Elegir otros dos equipos al azar">
         ${icon("shuffle", 18)} Cambiar equipos al azar
       </button>
       <div class="btn-row">
         <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">${icon("home", 26)}</button>
-        <button type="button" class="btn" data-action="start" aria-label="Empezar partido">${icon("play", 26)}</button>
+        <button type="button" class="btn" data-action="start" aria-label="Elegir equipaciones">${icon("play", 26)}</button>
       </div>
       <dialog class="team-dialog" aria-labelledby="team-dialog-title">
         <div class="team-dialog-head">
@@ -363,13 +406,81 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
       showSetup(root, canvasHost);
       return;
     }
-    if (action === "start") showGame(root, canvasHost);
+    if (action === "start") {
+      const home = teams.find((team) => team.id === config.homeTeamId);
+      const away = teams.find((team) => team.id === config.awayTeamId);
+      showMatchup(
+        root,
+        config,
+        { home: home?.name ?? "Local", away: away?.name ?? "Visitante", homeAccent: home?.accent ?? "#c48a50" },
+        (matchConfig) => {
+          config = matchConfig;
+          showGame(root, canvasHost, matchConfig);
+        },
+        "home",
+        () => showSetup(root, canvasHost),
+      );
+    }
     if (action === "back") showHome(root, canvasHost);
   };
 
   root.querySelector<HTMLInputElement>('[data-field="overtime"]')?.addEventListener("change", (event) => {
     config = { ...config, overtime: (event.target as HTMLInputElement).checked };
   });
+}
+
+function showMatchup(
+  root: HTMLElement,
+  initialConfig: MatchConfig,
+  names: { readonly home: string; readonly away: string; readonly homeAccent: string },
+  onStart: (matchConfig: MatchConfig) => void,
+  userTeam: "home" | "away",
+  onBack: () => void,
+): void {
+  const render = (matchConfig: MatchConfig) => {
+    root.innerHTML = `
+      <section class="setup matchup-screen" aria-label="Equipaciones del partido">
+        <h2 class="season-title">Antes del partido</h2>
+        <div class="matchup-teams">
+          ${matchupTeam("home", "Local", names.home, matchConfig.homeTeamId, matchConfig.homeKit, userTeam === "home")}
+          ${matchupTeam("away", "Visitante", names.away, matchConfig.awayTeamId, matchConfig.awayKit, userTeam === "away")}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" data-action="matchup-back" aria-label="Volver a la configuración">${icon("home", 26)}</button>
+          <button type="button" class="btn" data-action="matchup-start" aria-label="Empezar partido">${icon("play", 26)}</button>
+        </div>
+      </section>`;
+    root.onclick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      const kitButton = target.closest<HTMLButtonElement>('button[data-match-kit]');
+      if (kitButton) {
+        const side = kitButton.dataset.side === "away" ? "away" : "home";
+        const kit = (kitButton.dataset.matchKit ?? "association") as Kit;
+        render(side === "home" ? { ...matchConfig, homeKit: kit } : { ...matchConfig, awayKit: kit });
+      } else if (target.closest('[data-action="matchup-start"]')) {
+        onStart(matchConfig);
+      } else if (target.closest('[data-action="matchup-back"]')) {
+        onBack();
+      }
+    };
+  };
+  render(initialConfig);
+}
+
+function matchupTeam(side: "home" | "away", location: "Local" | "Visitante", name: string, teamId: string, kit: Kit, isUser: boolean): string {
+  return `
+    <article class="matchup-team">
+      <p class="matchup-location">${location}${isUser ? " · Tú" : ""}</p>
+      <h3>${name}</h3>
+      <img class="matchup-shirt" src="assets/teams/${teamId}/${kit}.png" alt="Camiseta ${kit} de ${name}" width="64" height="64" />
+      <div class="option-row matchup-kit-row" role="group" aria-label="Camiseta de ${name}">
+        ${KITS.map((option) => `
+          <button type="button" class="chip kit-chip" data-match-kit="${option}" data-side="${side}"
+            aria-pressed="${option === kit}" aria-label="Camiseta ${option}">
+            <img src="assets/teams/${teamId}/${option}.png" alt="" width="24" height="32" />
+          </button>`).join("")}
+      </div>
+    </article>`;
 }
 
 /** Bloque de un lado del partido: acceso a la selección de equipo y equipación. */
@@ -427,16 +538,3 @@ function kitChip(teamId: string, kit: Kit, selected: boolean, option: string): s
   return `<button type="button" class="chip kit-chip" data-option="${option}" data-value="${kit}" aria-pressed="${selected}" aria-label="Equipación ${kit}"><img src="assets/teams/${teamId}/${kit}.png" alt="" width="24" height="32" /></button>`;
 }
 
-function showGame(root: HTMLElement, canvasHost: HTMLElement): void {
-  root.onclick = null;
-  const homeTeam = teams.find((team) => team.id === config.homeTeamId);
-  const homeName = homeTeam?.name ?? "Local";
-  const awayName = teams.find((team) => team.id === config.awayTeamId)?.name ?? "Visitante";
-  mountGame(
-    root,
-    canvasHost,
-    config,
-    { home: homeName, away: awayName, homeAccent: homeTeam?.accent ?? "#c48a50" },
-    () => showHome(root, canvasHost),
-  );
-}

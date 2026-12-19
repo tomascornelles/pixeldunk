@@ -15,6 +15,7 @@ export function mountGame(
   onFinished?: (score: { home: number; away: number }) => void,
   userTeam: TeamId = "home",
 ): () => void {
+  root.onclick = null;
   root.innerHTML = `
     <header class="hud">
       <div class="stadium-board" role="status" aria-label="Marcador">
