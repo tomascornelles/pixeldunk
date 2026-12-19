@@ -1,4 +1,4 @@
-import type { Kit, MatchState } from "./model";
+import type { Kit, MatchConfig, MatchState } from "./model";
 
 export type Conference = "Este" | "Oeste";
 export type SeasonPhase = "regular" | "playoffs" | "finals" | "complete";
@@ -21,6 +21,7 @@ export interface SeasonState {
   round: number;
   final?: SeasonGame;
   activeMatch?: MatchState;
+  matchSettings?: Pick<MatchConfig, "quarterSeconds" | "quarters" | "overtime">;
 }
 
 export interface SeasonTeam {
@@ -49,9 +50,13 @@ export const SEASON_TEAMS: SeasonTeam[] = [
   ...WEST.map((id) => ({ id, conference: "Oeste" as const })),
 ];
 
-export function createSeason(teamId: string, kit: Kit): SeasonState {
+export function createSeason(
+  teamId: string,
+  kit: Kit,
+  matchSettings?: SeasonState["matchSettings"],
+): SeasonState {
   const regularGames = [...makeConferenceSchedule(EAST), ...makeConferenceSchedule(WEST)];
-  return { version: 1, teamId, kit, phase: "regular", regularGames, playoffRounds: [], round: 0 };
+  return { version: 1, teamId, kit, phase: "regular", regularGames, playoffRounds: [], round: 0, matchSettings };
 }
 
 export function loadSeason(): SeasonState | null {

@@ -109,17 +109,36 @@ function showHome(root: HTMLElement, canvasHost: HTMLElement): void {
 }
 
 function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
+  if (season?.matchSettings) config = { ...config, ...season.matchSettings };
   let selectedTeamId = season?.teamId ?? teams[0]?.id ?? "";
   let selectedKit: Kit = season?.kit ?? "association";
+  const minutes = config.quarterSeconds / 60;
   root.innerHTML = `
     <section class="setup season-setup" aria-label="Nueva temporada">
       <h2 class="season-title">Nueva temporada</h2>
       <p class="season-team-label">Elige tu equipo</p>
       <button type="button" class="team-picker season-team-picker" data-action="choose-season-team" aria-label="Cambiar equipo">
+        <img src="assets/teams/${selectedTeamId}/association.png" alt="" width="42" height="52" />
         <span data-season-team-name>${teams.find((team) => team.id === selectedTeamId)?.name ?? "Elige un equipo"}</span>
       </button>
       <div class="season-kit-row" role="group" aria-label="Equipación">
         ${KITS.map((kit) => kitChip(selectedTeamId, kit, kit === selectedKit, "season-kit")).join("")}
+      </div>
+      <div class="season-match-settings" aria-label="Configuración de partidos">
+        <div class="option-row" role="group" aria-label="Minutos por cuarto">
+          <span class="option-icon">${icon("timer", 24)}</span>
+          ${MATCH_OPTIONS.quarterMinutes.map((m) => chip(m, m === minutes, "minutes")).join("")}
+        </div>
+        <div class="quarter-settings">
+          <div class="option-row" role="group" aria-label="Número de cuartos">
+            <span class="option-icon">${icon("ball", 24)}</span>
+            ${MATCH_OPTIONS.quarterCounts.map((q) => chip(q, q === config.quarters, "quarters")).join("")}
+          </div>
+          <label class="overtime-toggle">
+            <input type="checkbox" data-field="overtime" ${config.overtime ? "checked" : ""} role="switch" aria-label="Prórroga si hay empate" />
+            <span aria-hidden="true">OT</span>
+          </label>
+        </div>
       </div>
       <p class="season-summary">10 partidos de conferencia · Top 8 a playoffs</p>
       <div class="btn-row">
@@ -134,7 +153,7 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
         <div class="team-grid">
           ${teams.map((team) => `
             <button type="button" class="team-option" data-action="select-season-team" data-value="${team.id}" aria-pressed="${team.id === selectedTeamId}">
-              <img src="assets/teams/${team.id}/icon.png" alt="" width="32" height="32" />
+              <img src="assets/teams/${team.id}/association.png" alt="" width="42" height="52" />
               <span>${team.name}</span>
             </button>`).join("")}
         </div>
@@ -149,7 +168,11 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       </dialog>
     </section>`;
   const startSeason = () => {
-    season = createSeason(selectedTeamId, selectedKit);
+    season = createSeason(selectedTeamId, selectedKit, {
+      quarterSeconds: config.quarterSeconds,
+      quarters: config.quarters,
+      overtime: config.overtime,
+    });
     activeSeasonGame = advanceSeason(season);
     saveSeason(season);
     showSeasonHub(root, canvasHost);
@@ -170,6 +193,8 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       const selectedTeam = teams.find((team) => team.id === selectedTeamId);
       const name = root.querySelector<HTMLElement>("[data-season-team-name]");
       if (name) name.textContent = selectedTeam?.name ?? "";
+      const teamShirt = root.querySelector<HTMLImageElement>(".season-team-picker img");
+      if (teamShirt) teamShirt.src = `assets/teams/${selectedTeamId}/association.png`;
       root.querySelectorAll<HTMLElement>('[data-action="select-season-team"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === teamOption));
       });
@@ -185,6 +210,12 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       root.querySelectorAll<HTMLElement>('[data-option="season-kit"]').forEach((button) => {
         button.setAttribute("aria-pressed", String(button === kit));
       });
+    } else if (target.closest('button[data-option]')) {
+      const optionButton = target.closest<HTMLElement>("button[data-option]")!;
+      applyOption(optionButton.dataset.option ?? "", optionButton.dataset.value ?? "");
+      root.querySelectorAll<HTMLElement>("button[data-option]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button === optionButton));
+      });
     } else if (target.closest('[data-action="start-season"]')) {
       if (season) root.querySelector<HTMLDialogElement>(".confirm-dialog")?.showModal();
       else startSeason();
@@ -195,6 +226,11 @@ function showSeasonSetup(root: HTMLElement, canvasHost: HTMLElement): void {
       startSeason();
     } else if (target.closest('[data-action="back"]')) {
       showHome(root, canvasHost);
+    }
+  };
+  root.onchange = (event: Event) => {
+    if ((event.target as HTMLElement).matches('[data-field="overtime"]')) {
+      config = { ...config, overtime: (event.target as HTMLInputElement).checked };
     }
   };
 }
@@ -234,7 +270,7 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
         <h3>Conferencia ${conference}</h3>
         ${standings(season, conference).map((entry, index) => {
           const item = teams.find((candidate) => candidate.id === entry.teamId);
-          return `<div class="standing-row ${entry.teamId === season!.teamId ? "is-user" : ""}"><span>${index + 1}.</span><span>${item?.name ?? entry.teamId}</span><b>${entry.wins}–${entry.losses}</b></div>`;
+          return `<div class="standing-row ${entry.teamId === season!.teamId ? "is-user" : ""}"><span>${index + 1}.</span><img src="assets/teams/${entry.teamId}/icon.png" alt="" width="28" height="32" /><span>${item?.name ?? entry.teamId}</span><b>${entry.wins}–${entry.losses}</b></div>`;
         }).join("")}
       </section>
       <div class="btn-row">
@@ -257,7 +293,7 @@ function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: Season
   const userIsHome = game.home === season.teamId;
   const matchConfig: MatchConfig = {
     ...config,
-    overtime: true,
+    ...season.matchSettings,
     homeTeamId: game.home,
     awayTeamId: game.away,
     homeKit: userIsHome ? season.kit : "icon",

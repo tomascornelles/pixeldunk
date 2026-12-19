@@ -1,6 +1,13 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.30.0] - 2026-12-19
+
+### Añadido
+- Configuración de duración, cuartos y prórroga al crear una temporada; se conserva con el guardado.
+- Camisetas visibles al elegir equipo y como iconos en la clasificación.
+- Fondo azul basado en el logo de PixelDunk.
+
 ## [0.29.0] - 2026-12-19
 
 ### Corregido
