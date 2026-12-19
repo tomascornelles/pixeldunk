@@ -1,6 +1,12 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.21.0] - 2026-12-19
+
+### Cambiado
+- Reorganizada la configuración: equipaciones junto al nombre de cada equipo y prórroga como toggle junto a los cuartos.
+- Actualizados los colores de las equipaciones de Indiana y Denver.
+
 ## [0.20.2] - 2026-12-18
 
 ### Corregido

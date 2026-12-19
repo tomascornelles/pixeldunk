@@ -38,7 +38,8 @@
   {
     "id": "nba-denver-nuggets",
     "name": "Denver Nuggets",
-    "color": "#0e2240"
+    "color": "#0e2240",
+    "accent": "#111827"
   },
   {
     "id": "nba-detroit-pistons",
@@ -58,7 +59,8 @@
   {
     "id": "nba-indiana-pacers",
     "name": "Indiana Pacers",
-    "color": "#002d62"
+    "color": "#002d62",
+    "accent": "#fdbb30"
   },
   {
     "id": "nba-la-clippers",

@@ -1,6 +1,6 @@
 {
   "name": "pixeldunk",
-  "version": "0.20.2",
+  "version": "0.21.0",
   "private": true,
   "description": "Juego de baloncesto pixel art 3vs3 para móvil y escritorio",
   "type": "module",

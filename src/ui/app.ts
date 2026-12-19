@@ -120,20 +120,21 @@ function showSetup(root: HTMLElement, canvasHost: HTMLElement, randomizeTeams = 
         <span class="option-icon" aria-hidden="true">⏱</span>
         ${MATCH_OPTIONS.quarterMinutes.map((m) => chip(m, m === minutes, "minutes")).join("")}
       </div>
+      <div class="quarter-settings">
       <div class="option-row" role="group" aria-label="Número de cuartos">
         <span class="option-icon" aria-hidden="true">🏀</span>
         ${MATCH_OPTIONS.quarterCounts.map((q) => chip(q, q === config.quarters, "quarters")).join("")}
+      </div>
+      <label class="overtime-toggle">
+        <input type="checkbox" data-field="overtime" ${config.overtime ? "checked" : ""} role="switch" aria-label="Prórroga si hay empate" />
+        <span aria-hidden="true">OT</span>
+      </label>
       </div>
       ${sideBlock("Tú", "homeTeam", "homeKit", config.homeTeamId, config.homeKit)}
       ${sideBlock("Rival", "awayTeam", "awayKit", config.awayTeamId, config.awayKit)}
       <button type="button" class="random-teams-button" data-action="random-teams" aria-label="Elegir otros dos equipos al azar">
         <span aria-hidden="true">🔀</span> Cambiar equipos al azar
       </button>
-      <label class="option-row">
-        <input type="checkbox" data-field="overtime" ${config.overtime ? "checked" : ""} />
-        <span class="option-icon" aria-hidden="true">OT</span>
-        <span class="sr-only">Prórroga si hay empate</span>
-      </label>
       <div class="btn-row">
         <button type="button" class="btn btn-ghost" data-action="back" aria-label="Volver">⌂</button>
         <button type="button" class="btn" data-action="start" aria-label="Empezar partido">▶</button>
@@ -202,14 +203,14 @@ function sideBlock(label: string, teamOption: string, kitOption: string, teamId:
   return `
     <div class="side" aria-label="${label}">
       <p class="side-label">${label}</p>
-      <button type="button" class="team-picker" data-action="choose-team" data-side="${teamOption === "homeTeam" ? "home" : "away"}" aria-label="Cambiar equipo ${label.toLowerCase()}">
-        <img src="assets/teams/${team.id}/icon.png" alt="" width="32" height="32" />
-        <span>${team.name}</span>
-        <span aria-hidden="true">⌄</span>
-      </button>
-      <div class="option-row" role="group" aria-label="Equipación">
-        ${KITS.map((k) => kitChip(teamId, k, k === kit, kitOption)).join("")}
-      </div>
+       <div class="team-controls">
+       <button type="button" class="team-picker" data-action="choose-team" data-side="${teamOption === "homeTeam" ? "home" : "away"}" aria-label="Cambiar equipo ${label.toLowerCase()}">
+         <span>${team.name}</span>
+       </button>
+       <div class="option-row kit-options" role="group" aria-label="Equipación">
+         ${KITS.map((k) => kitChip(teamId, k, k === kit, kitOption)).join("")}
+       </div>
+       </div>
     </div>`;
 }
 
