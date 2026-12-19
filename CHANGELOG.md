@@ -1,6 +1,15 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.29.0] - 2026-12-19
+
+### Corregido
+- El resultado de los partidos de temporada se guarda con el marcador local/visitante correcto.
+- Los equipos cambian de canasta y lado al comenzar cada cuarto.
+
+### Añadido
+- La partida de temporada en curso se guarda automáticamente y se puede reanudar tras cerrar la app.
+
 ## [0.28.3] - 2026-12-19
 
 ### Corregido

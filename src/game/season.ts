@@ -1,4 +1,4 @@
-import type { Kit } from "./model";
+import type { Kit, MatchState } from "./model";
 
 export type Conference = "Este" | "Oeste";
 export type SeasonPhase = "regular" | "playoffs" | "finals" | "complete";
@@ -20,6 +20,7 @@ export interface SeasonState {
   playoffRounds: SeasonGame[][];
   round: number;
   final?: SeasonGame;
+  activeMatch?: MatchState;
 }
 
 export interface SeasonTeam {

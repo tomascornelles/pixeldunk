@@ -228,7 +228,7 @@ function showSeasonHub(root: HTMLElement, canvasHost: HTMLElement): void {
       ${activeSeasonGame ? `<p class="season-next">Siguiente: <strong>${opponent?.name ?? "Rival"}</strong><span class="game-location">${isHomeGame ? "Local" : "Visitante"}</span></p>` : `<p class="season-next">${season.phase === "complete" ? "¡Temporada completada!" : "Preparando siguiente fase…"}</p>`}
       <p class="season-summary">${record.played} / 10 partidos de fase regular</p>
       <button type="button" class="btn btn-secondary season-continue" data-action="season-game" ${activeSeasonGame ? "" : "disabled"}>
-        ${season.phase === "complete" ? "Temporada terminada" : season.phase === "regular" ? "Jugar partido" : "Jugar siguiente"}
+        ${season.phase === "complete" ? "Temporada terminada" : season.activeMatch ? "Continuar partido" : season.phase === "regular" ? "Jugar partido" : "Jugar siguiente"}
       </button>
       <section class="season-standings" aria-label="Clasificación ${conference}">
         <h3>Conferencia ${conference}</h3>
@@ -281,11 +281,18 @@ function showSeasonGame(root: HTMLElement, canvasHost: HTMLElement, game: Season
         () => showSeasonHub(root, canvasHost),
         (score) => {
           if (!season) return;
-          recordSeasonGame(season, game.id, userIsHome ? score.home : score.away, userIsHome ? score.away : score.home);
+          recordSeasonGame(season, game.id, score.home, score.away);
+          season.activeMatch = undefined;
           activeSeasonGame = advanceSeason(season);
           saveSeason(season);
         },
         userIsHome ? "home" : "away",
+        season?.activeMatch,
+        (state) => {
+          if (!season) return;
+          season.activeMatch = state;
+          saveSeason(season);
+        },
       );
     },
     userIsHome ? "home" : "away",

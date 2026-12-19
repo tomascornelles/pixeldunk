@@ -44,7 +44,7 @@ export function moveTeamOneCell(
   const collision = intendedMoves.find(({ cell }) =>
     cell.col === holderCell.col && cell.row === holderCell.row,
   );
-  const collisionOnPath = collision !== undefined && isNextAttackCell(holder, collision.from);
+  const collisionOnPath = collision !== undefined && isNextAttackCell(state, holder, collision.from);
   const planned = intendedMoves.filter(({ player, cell }) => {
     if (state.players.some((other) => other.team !== team && other.id !== holder.id
       && cellAt(other.pos).col === cell.col && cellAt(other.pos).row === cell.row)) return false;
@@ -89,7 +89,7 @@ export function moveTeamOneCell(
     }
   } else if (collision && !collisionOnPath) {
     // El atacante continúa si el defensor no estaba delante; el defensor se queda atrás.
-    moveOneStepToward(state, holder, cellAt(attackBasket(holder.team)));
+    moveOneStepToward(state, holder, cellAt(attackBasket(holder.team, state.period)));
   }
   return true;
 }
@@ -124,7 +124,7 @@ export function resolveAiTurn(
   }
 
   const holderCell = cellAt(holder.pos);
-  const hoopCell = cellAt(attackBasket(holder.team));
+  const hoopCell = cellAt(attackBasket(holder.team, state.period));
   const defenders = playersOf(state, opponentOf(holder.team));
   const nearestDefender = nearestByCell(defenders, holderCell);
   const pressured = nearestDefender !== undefined
@@ -181,12 +181,12 @@ export function resolveFailedSteal(state: MatchState, defenderId: number): void 
   if (holder.team === state.userTeam) return;
   const defender = state.players[defenderId];
   const oldHolderPos = { ...holder.pos };
-  if (isNextAttackCell(holder, cellAt(defender.pos))) {
+  if (isNextAttackCell(state, holder, cellAt(defender.pos))) {
     holder.pos = { ...defender.pos };
     defender.pos = oldHolderPos;
     state.ball.pos = { ...holder.pos };
   } else {
-    moveOneStepToward(state, holder, cellAt(attackBasket(holder.team)));
+    moveOneStepToward(state, holder, cellAt(attackBasket(holder.team, state.period)));
   }
   moveFormation(state, holder, new Set([defenderId, holder.id]));
 }
@@ -201,7 +201,7 @@ export function moveFormation(
   const holderCell = cellAt(holder.pos);
   const offense = playersOf(state, holder.team);
   const defense = playersOf(state, opponentOf(holder.team));
-  const hoop = cellAt(attackBasket(holder.team));
+  const hoop = cellAt(attackBasket(holder.team, state.period));
   const forward = sign(hoop.row - holderCell.row);
 
   for (const mate of offense) {
@@ -229,7 +229,7 @@ export function moveFormation(
         row: clamp(holderCell.row + dr, 0, GRID.rows - 1),
       };
     } else {
-      const ownHoop = cellAt(attackBasket(defender.team));
+      const ownHoop = cellAt(attackBasket(defender.team, state.period));
       const towardHoop = sign(ownHoop.row - holderCell.row);
       const lane = LANE_COLUMNS[defender.number - 1] ?? 2;
       const shift = clamp(holderCell.col - 2, -1, 1);
@@ -281,9 +281,9 @@ function directionTowardHoop(from: Cell, to: Cell): readonly [number, number] {
   return [sign(to.col - from.col), sign(to.row - from.row)];
 }
 
-function isNextAttackCell(holder: Player, candidate: Cell): boolean {
+function isNextAttackCell(state: MatchState, holder: Player, candidate: Cell): boolean {
   const from = cellAt(holder.pos);
-  const [dc, dr] = directionTowardHoop(from, cellAt(attackBasket(holder.team)));
+  const [dc, dr] = directionTowardHoop(from, cellAt(attackBasket(holder.team, state.period)));
   const next = stepCell(from, dc, dr);
   return next !== null && next.col === candidate.col && next.row === candidate.row;
 }

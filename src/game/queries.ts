@@ -5,7 +5,10 @@ import type { MatchState, Player, TeamId } from "./model";
 export const opponentOf = (team: TeamId): TeamId => (team === "home" ? "away" : "home");
 
 /** Canasta que ataca un equipo. El local ataca la de arriba. */
-export const attackBasket = (team: TeamId): Vec2 => (team === "home" ? BASKETS.top : BASKETS.bottom);
+export const attackBasket = (team: TeamId, period = 1): Vec2 => {
+  const attacksTop = (team === "home") === (period % 2 === 1);
+  return attacksTop ? BASKETS.top : BASKETS.bottom;
+};
 
 export const playersOf = (state: MatchState, team: TeamId): Player[] =>
   state.players.filter((p) => p.team === team);

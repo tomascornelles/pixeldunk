@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { RULES } from "../core/constants";
 import { formatClock } from "../core/format";
-import type { MatchConfig, TeamId } from "../game/model";
+import type { MatchConfig, MatchState, TeamId } from "../game/model";
 import { GameScene, type MatchView } from "../render/GameScene";
 import { icon } from "./icons";
 
@@ -14,6 +14,8 @@ export function mountGame(
   onExit: () => void,
   onFinished?: (score: { home: number; away: number }) => void,
   userTeam: TeamId = "home",
+  initialState?: MatchState,
+  onStateChange?: (state: MatchState) => void,
 ): () => void {
   root.onclick = null;
   root.innerHTML = `
@@ -74,7 +76,16 @@ export function mountGame(
   };
   let reportedFinished = false;
 
-  const scene = new GameScene(config, teamNames.homeAccent, { onFrame: (view: MatchView) => render(view) }, userTeam);
+  let lastSave = 0;
+  const scene = new GameScene(config, teamNames.homeAccent, {
+    onFrame: (view: MatchView, state: MatchState) => {
+      render(view);
+      if (state.phase !== "finished" && performance.now() - lastSave > 1000) {
+        lastSave = performance.now();
+        onStateChange?.(state);
+      }
+    },
+  }, userTeam, initialState);
   const previousCanvasBackground = canvasHost.style.backgroundColor;
   canvasHost.style.backgroundColor = teamNames.homeAccent;
 
@@ -127,6 +138,7 @@ export function mountGame(
   function togglePause(): void {
     const pausing = pauseOverlay.hidden;
     scene.setPaused(pausing);
+    if (pausing && scene.getState().phase !== "finished") onStateChange?.(scene.getState());
     pauseOverlay.hidden = !pausing;
   }
 
@@ -148,13 +160,24 @@ export function mountGame(
     if (event.key !== "Escape" || !endOverlay.hidden) return;
     togglePause();
   };
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "hidden" && scene.getState().phase !== "finished") onStateChange?.(scene.getState());
+  };
+  const onPageHide = () => {
+    if (scene.getState().phase !== "finished") onStateChange?.(scene.getState());
+  };
 
   root.addEventListener("click", onClick);
   window.addEventListener("keydown", onKey);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("pagehide", onPageHide);
 
   function cleanup(): void {
     root.removeEventListener("click", onClick);
     window.removeEventListener("keydown", onKey);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("pagehide", onPageHide);
+    if (scene.getState().phase !== "finished") onStateChange?.(scene.getState());
     game.destroy(true);
     canvasHost.style.backgroundColor = previousCanvasBackground;
     root.innerHTML = "";

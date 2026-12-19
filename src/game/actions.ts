@@ -40,7 +40,7 @@ export function startShot(state: MatchState, charge: number, rng: () => number):
   const holderId = state.ball.holder;
   if (holderId === null || state.ball.flight) return null;
   const holder = state.players[holderId];
-  const basket = attackBasket(holder.team);
+  const basket = attackBasket(holder.team, state.period);
   const distance = dist(holder.pos, basket);
   const result = resolveShot(charge, distance, rng);
   const shooterCell = cellAt(holder.pos);

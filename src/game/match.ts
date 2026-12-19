@@ -70,7 +70,10 @@ function freshBall(pos: Vec2): Ball {
 
 function resetPositions(state: MatchState, tipoff: boolean): void {
   for (const player of state.players) {
-    player.pos = { ...player.base };
+    const row = state.period % 2 === 1
+      ? player.team === "home" ? 6 : 1
+      : player.team === "home" ? 1 : 6;
+    player.pos = cellCenter({ col: player.number === 1 ? 1 : player.number === 2 ? 2 : 3, row });
   }
   if (tipoff) {
     state.phase = "tipoff";
@@ -267,7 +270,7 @@ function projectToSegment(point: Vec2, from: Vec2, to: Vec2): { point: Vec2; pro
 
 /** Tras anotar, el equipo se coloca alrededor del aro que defenderá en la siguiente posesión. */
 function moveTeamToDefensiveHalf(state: MatchState, team: TeamId): void {
-  const hoop = attackBasket(opponentOf(team));
+  const hoop = attackBasket(opponentOf(team), state.period);
   const direction = hoop.y < COURT.height / 2 ? 1 : -1;
   const wingX = COURT.width / 4;
   const wingOffset = Math.sqrt(THREE_POINT_RADIUS ** 2 - (COURT.width / 2 - wingX) ** 2);

@@ -30,7 +30,7 @@ export interface MatchView {
 }
 
 export interface GameHooks {
-  onFrame(view: MatchView): void;
+  onFrame(view: MatchView, state: MatchState): void;
 }
 
 const TIPOFF_BANDS: ZoneBands = {
@@ -75,6 +75,7 @@ export class GameScene extends Phaser.Scene {
     private readonly homeAccent: string,
     private readonly hooks: GameHooks,
     private readonly userTeam: TeamId = "home",
+    private readonly initialState?: MatchState,
   ) {
     super({ key: "game" });
   }
@@ -88,7 +89,7 @@ export class GameScene extends Phaser.Scene {
     this.drawCourtAccent();
     drawReferenceLines(this.add.graphics());
 
-    this.state = createMatch(this.config, this.userTeam);
+    this.state = this.initialState ?? createMatch(this.config, this.userTeam);
     this.lastTurnNumber = this.state.turnNumber;
     this.lastPeriod = this.state.period;
     this.lastPlayEventId = 0;
@@ -173,11 +174,15 @@ export class GameScene extends Phaser.Scene {
       period: this.state.period,
       overtime: this.state.period > this.config.quarters,
       phase: this.state.phase,
-    });
+    }, this.state);
   }
 
   setPaused(value: boolean): void {
     this.paused = value;
+  }
+
+  getState(): MatchState {
+    return this.state;
   }
 
   restartMatch(): void {
@@ -221,7 +226,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private popPoints(team: "home" | "away", points: number): void {
-    const basket = attackBasket(team);
+    const basket = attackBasket(team, this.state.period);
     const y = basket.y < 240 ? basket.y + 30 : basket.y - 30;
     const label = this.add
       .text(basket.x, y, "+" + String(points), {
@@ -387,7 +392,7 @@ export class GameScene extends Phaser.Scene {
     }
     const charge = this.gesture.chargeAt(this.time.now);
     if (charge !== null && this.state.phase === "playing" && holder && holderPos && holder.team === this.state.userTeam) {
-      const bands = zoneBands(dist(holder.pos, attackBasket(holder.team)));
+      const bands = zoneBands(dist(holder.pos, attackBasket(holder.team, this.state.period)));
       const barX = Math.max(4, Math.min(COURT.width - 64, holderPos.x - 30));
       const barY = holderPos.y < COURT.height / 2 ? holderPos.y + 24 : holderPos.y - 34;
       drawChargeBar(g, { x: barX, y: barY }, charge, bands);
