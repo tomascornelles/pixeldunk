@@ -11,6 +11,7 @@ export function mountGame(
   config: MatchConfig,
   teamNames: { readonly home: string; readonly away: string; readonly homeAccent: string },
   onExit: () => void,
+  onFinished?: (score: { home: number; away: number }) => void,
 ): () => void {
   root.innerHTML = `
     <header class="hud">
@@ -55,7 +56,7 @@ export function mountGame(
     <div class="overlay" data-field="end" hidden>
       <p class="score-line" data-field="end-score">0 – 0</p>
       <div class="btn-row">
-        <button type="button" class="btn" data-action="replay" aria-label="Repetir">↻</button>
+        <button type="button" class="btn" data-action="replay" aria-label="Repetir" ${onFinished ? "hidden" : ""}>↻</button>
         <button type="button" class="btn btn-ghost" data-action="exit" aria-label="Salir al inicio">⌂</button>
       </div>
     </div>`;
@@ -68,6 +69,7 @@ export function mountGame(
     const element = field(name);
     if (element.textContent !== value) element.textContent = value;
   };
+  let reportedFinished = false;
 
   const scene = new GameScene(config, teamNames.homeAccent, { onFrame: (view: MatchView) => render(view) });
   const previousCanvasBackground = canvasHost.style.backgroundColor;
@@ -113,6 +115,10 @@ export function mountGame(
     setText("end-score", score);
     breakOverlay.hidden = view.phase !== "break";
     endOverlay.hidden = view.phase !== "finished";
+    if (view.phase === "finished" && !reportedFinished) {
+      reportedFinished = true;
+      onFinished?.({ home: view.homeScore, away: view.awayScore });
+    }
   }
 
   function togglePause(): void {
@@ -127,6 +133,7 @@ export function mountGame(
     else if (action === "next") scene.continuePeriod();
     else if (action === "replay") {
       scene.restartMatch();
+      reportedFinished = false;
       endOverlay.hidden = true;
     } else if (action === "exit") {
       cleanup();

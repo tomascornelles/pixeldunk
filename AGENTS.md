@@ -197,3 +197,11 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 - Decisión: un tiro fallado deja el balón suelto en una casilla libre cercana al aro, desviada según el ángulo del tiro.
 - Decisión: en cada turno, el usuario y la IA mueven una casilla a su jugador más cercano hacia el balón; quien entra en su casilla lo recoge.
 - El reloj de posesión queda pausado durante el balón suelto y vuelve a 24 s cuando se recoge.
+
+## Actualización 0.22.0
+
+- Decisión: la pantalla inicial ofrece partido rápido o temporada.
+- Decisión: una temporada activa por dispositivo, guardada automáticamente en `localStorage`.
+- Decisión: cada equipo juega 10 partidos contra rivales de su conferencia; el resto de resultados se simula.
+- Decisión: los 8 mejores de cada conferencia entran en playoffs de eliminación directa y los campeones disputan una final NBA.
+- Limitación: el progreso de partido en curso no se persiste; solo se guarda al completar cada encuentro.

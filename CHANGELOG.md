@@ -1,6 +1,13 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.22.0] - 2026-12-19
+
+### Añadido
+- Elección inicial entre partido rápido y temporada.
+- Temporada local con 10 partidos por equipo dentro de su conferencia, calendario simulado para el resto y guardado automático.
+- Playoffs de eliminación directa para los 8 mejores de cada conferencia y final NBA.
+
 ## [0.21.0] - 2026-12-19
 
 ### Cambiado

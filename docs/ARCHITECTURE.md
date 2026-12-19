@@ -11,9 +11,9 @@
 ```
 src/
   core/     Dominio puro: versión, tipos, reglas de partido (sin dependencias de navegador).
-  game/     Casos de uso: simulación del partido, IA de jugadores, control del usuario.
+   game/     Casos de uso: simulación del partido, IA, temporadas y resultados.
   render/   Adaptadores de Phaser: dibujo de canchas, sprites pixel art, animaciones.
-  ui/       Pantallas HTML: inicio, ajustes, pausa, marcador.
+   ui/       Pantallas HTML: inicio, ajustes, temporada, pausa y marcador.
   pwa/      Service worker, registro y comprobación de actualizaciones.
 public/
   sw.js           Service worker (network first).
@@ -27,6 +27,8 @@ docs/             Documentación del proyecto.
 `ui` y `render` dependen de `game`. `game` depende de `core`. `core` no depende de nadie. Así la simulación se puede probar sin navegador.
 
 `core/grid.ts` convierte posiciones a la rejilla lógica 5 × 8. `game/match.ts` actualiza los relojes de partido, turno y posesión; `game/turns.ts` consume acciones del usuario y coordina la respuesta de la IA. `render/motion.ts` interpola visualmente jugadores y balón a partir del estado lógico sin alterarlo.
+
+`game/season.ts` genera el calendario por conferencia, calcula la clasificación, resuelve los cuadros de playoffs y persiste la temporada activa en `localStorage`. Los partidos ajenos al equipo elegido se simulan; los del usuario usan el motor normal.
 
 ## Estrategia offline
 

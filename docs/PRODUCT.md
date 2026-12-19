@@ -23,6 +23,7 @@ Jugadores casuales que quieren partidas cortas (1 a 12 minutos por cuarto) desde
 | 0.2.0 | Partido 3 contra 3 con pases, tiro, robo, marcador y pausa |
 | 0.3.0 | Configuración de cuartos (2 o 4), duración (1, 2, 5, 12 min) y prórroga |
 | 0.4.0 | Ajustes de dificultad de la IA y calibración táctil |
+| 0.22.0 | Temporada por conferencia, guardado local, playoffs top 8 y final NBA |
 
 Las versiones posteriores se decidirán tras probar la jugabilidad.
 
