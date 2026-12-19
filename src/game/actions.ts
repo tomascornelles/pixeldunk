@@ -81,6 +81,8 @@ export function resolveTipOff(state: MatchState, progress: number): boolean {
     duration: RULES.passFlightSeconds,
     made: false,
     points: 0,
+    // El pase de resolución del salto inicial no se puede interceptar.
+    interceptionChecked: true,
   });
   return true;
 }

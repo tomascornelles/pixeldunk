@@ -1,6 +1,11 @@
 # Changelog
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
+## [0.28.3] - 2026-12-19
+
+### Corregido
+- El pase que resuelve el salto inicial no puede interceptarse; los robos aéreos se habilitan tras recibir el balón.
+
 ## [0.28.2] - 2026-12-19
 
 ### Corregido

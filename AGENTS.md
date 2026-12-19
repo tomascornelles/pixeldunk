@@ -243,3 +243,7 @@ Contexto e instrucciones acumuladas durante el desarrollo de PixelDunk. Léelo a
 ## Actualización 0.28.2
 
 - Decisión: el modelo tipado separa vuelos de pase y de tiro; solo los tiros admiten tapón, las intercepciones de pase son robos.
+
+## Actualización 0.28.3
+
+- Corrección: el pase que sigue al salto inicial se marca como no interceptable.
